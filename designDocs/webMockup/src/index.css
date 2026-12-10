@@ -1,0 +1,76 @@
+:root {
+  --studio-bg: #18181b;
+  --studio-panel: #202024;
+  --studio-panel-elevated: #27272c;
+  --studio-border: #323239;
+  --studio-text: #f4f4f5;
+  --studio-text-muted: #a1a1aa;
+  --studio-text-dim: #71717a;
+  --studio-accent: #0d99ff;
+  --studio-accent-soft: rgba(13, 153, 255, 0.14);
+  --studio-green: #10b981;
+  --studio-pink: #f43f5e;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  background: var(--studio-bg);
+  color: var(--studio-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Figma-style custom scrollbars for panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.45);
+}
+
+/* Optional layout bounds debug overlay inside phone mockups */
+.show-layout-bounds [data-inspect-id] {
+  outline: 1px dashed rgba(13, 153, 255, 0.45) !important;
+  outline-offset: -1px;
+}
+
+.phone-scroll-area::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
