@@ -5,8 +5,6 @@ import {
   Camera,
   Check,
   CheckCircle2,
-  EyeOff,
-  Lock,
   Mail,
   MailCheck,
   ShieldCheck,
@@ -217,107 +215,13 @@ export function RegisterAccountScreen() {
               color={p.textSecondary}
               colorToken={p.textSecondaryToken}
             >
-              Sign up fast with Google, Facebook, or your email address.
+              Sign up with your email verification code, or use Google or Facebook below.
             </SpecText>
           </div>
 
-          {/* Social Sign-Up Buttons */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-            <div
-              {...inspectAttrs({
-                id: `${abId}-google-btn`,
-                name: 'Sign Up with Google Button',
-                role: 'button',
-                bgToken: p.surfaceElevatedToken,
-                borderToken: p.borderHairlineToken,
-                elevationDp: '1',
-                sizeHint: 'fillMaxWidth × 46 dp',
-              })}
-              style={{
-                height: 46,
-                borderRadius: 14,
-                backgroundColor: p.surfaceElevated,
-                border: '1px solid rgba(15, 23, 42, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
-              }}
-            >
-              <GoogleLogoIcon size={18} />
-              <SpecText
-                id={`${abId}-google-label`}
-                name="Google Sign-Up Label"
-                variant="titleMedium"
-                color={p.textPrimary}
-                colorToken={p.textPrimaryToken}
-                style={{ fontSize: 14.5 }}
-              >
-                Continue with Google
-              </SpecText>
-            </div>
-
-            <div
-              {...inspectAttrs({
-                id: `${abId}-facebook-btn`,
-                name: 'Sign Up with Facebook Button',
-                role: 'button',
-                bgToken: 'Brand / Facebook Blue',
-                colorToken: 'Text / On Brand',
-                sizeHint: 'fillMaxWidth × 46 dp',
-              })}
-              style={{
-                height: 46,
-                borderRadius: 14,
-                backgroundColor: FACEBOOK_BLUE,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-              }}
-            >
-              <FacebookLogoIcon size={18} color="#FFFFFF" />
-              <SpecText
-                id={`${abId}-facebook-label`}
-                name="Facebook Sign-Up Label"
-                variant="titleMedium"
-                color="#FFFFFF"
-                colorToken="Text / On Brand"
-                style={{ fontSize: 14.5 }}
-              >
-                Continue with Facebook
-              </SpecText>
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div
-            style={{
-              height: 32,
-              marginTop: 6,
-              marginBottom: 6,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <div style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }} />
-            <SpecText
-              id={`${abId}-divider-label`}
-              name="Divider Label"
-              variant="caption"
-              color={p.textTertiary}
-              colorToken={p.textTertiaryToken}
-            >
-              or register with email
-            </SpecText>
-            <div style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }} />
-          </div>
-
-          {/* Email Field */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {/* Email-Only Registration Form */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <SpecText
                 id={`${abId}-email-label`}
                 name="Email Field Label"
@@ -332,15 +236,16 @@ export function RegisterAccountScreen() {
                   id: `${abId}-email-input`,
                   name: 'Email Input Field',
                   role: 'input',
-                  bgToken: p.surfaceSecondaryToken,
-                  borderToken: p.borderHairlineToken,
-                  sizeHint: 'fillMaxWidth × 46 dp',
+                  bgToken: p.bgCanvasToken,
+                  borderToken: p.brandPrimaryToken,
+                  sizeHint: 'fillMaxWidth × 50 dp',
                 })}
                 style={{
-                  height: 46,
+                  height: 50,
                   borderRadius: 14,
-                  backgroundColor: p.surfaceSecondary,
-                  border: `1px solid ${p.borderHairline}`,
+                  backgroundColor: p.bgCanvas,
+                  border: `1.5px solid ${p.brandPrimary}`,
+                  boxShadow: '0 0 0 3px rgba(79, 70, 229, 0.10)',
                   paddingLeft: 14,
                   paddingRight: 14,
                   display: 'flex',
@@ -350,7 +255,7 @@ export function RegisterAccountScreen() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Mail size={16} strokeWidth={1.9} color={p.textSecondary} />
+                  <Mail size={17} strokeWidth={1.9} color={p.brandPrimary} />
                   <SpecText
                     id={`${abId}-email-value`}
                     name="Entered Email Address"
@@ -372,101 +277,40 @@ export function RegisterAccountScreen() {
                   data-icon-stroke="2"
                   style={{ display: 'inline-flex', color: p.statusOnline }}
                 >
-                  <CheckCircle2 size={16} strokeWidth={2} />
+                  <CheckCircle2 size={17} strokeWidth={2} />
                 </span>
               </div>
             </div>
 
-            {/* Password + Strength Meter */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            {/* Passwordless Email OTP Info Note */}
+            <div
+              {...inspectAttrs({
+                id: `${abId}-otp-info`,
+                name: 'Passwordless OTP Registration Notice',
+                role: 'surface',
+                bgToken: p.threadAccentBgToken,
+                sizeHint: 'fillMaxWidth × wrapContent',
+              })}
+              style={{
+                padding: '11px 13px',
+                borderRadius: 14,
+                backgroundColor: p.threadAccentBg,
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+              }}
+            >
+              <ShieldCheck size={17} strokeWidth={2} color={p.brandPrimary} style={{ flexShrink: 0, marginTop: 1 }} />
               <SpecText
-                id={`${abId}-pw-label`}
-                name="Password Field Label"
-                variant="labelMedium"
-                color={p.textPrimary}
-                colorToken={p.textPrimaryToken}
+                id={`${abId}-otp-info-txt`}
+                name="Passwordless Verification Copy"
+                variant="caption"
+                color={p.threadAccentText}
+                colorToken={p.threadAccentTextToken}
+                style={{ fontWeight: 500, lineHeight: '17px' }}
               >
-                Create password
+                Passwordless sign-up: tapping Continue sends a 6-digit verification code directly to your email.
               </SpecText>
-              <div
-                {...inspectAttrs({
-                  id: `${abId}-pw-input`,
-                  name: 'Password Input Field',
-                  role: 'input',
-                  bgToken: p.surfaceSecondaryToken,
-                  borderToken: p.brandPrimaryToken,
-                  sizeHint: 'fillMaxWidth × 46 dp',
-                })}
-                style={{
-                  height: 46,
-                  borderRadius: 14,
-                  backgroundColor: p.bgCanvas,
-                  border: `1.5px solid ${p.brandPrimary}`,
-                  boxShadow: '0 0 0 3px rgba(79, 70, 229, 0.10)',
-                  paddingLeft: 14,
-                  paddingRight: 14,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Lock size={16} strokeWidth={1.9} color={p.brandPrimary} />
-                  <SpecText
-                    id={`${abId}-pw-dots`}
-                    name="Masked Password Dots"
-                    variant="bodyMessage"
-                    color={p.textPrimary}
-                    colorToken={p.textPrimaryToken}
-                    style={{ letterSpacing: 2 }}
-                  >
-                    ••••••••••••
-                  </SpecText>
-                </div>
-                <EyeOff size={16} strokeWidth={1.9} color={p.textSecondary} />
-              </div>
-
-              {/* Password Strength Meter */}
-              <div
-                {...inspectAttrs({
-                  id: `${abId}-pw-strength`,
-                  name: 'Password Strength Meter',
-                  role: 'column',
-                  sizeHint: 'fillMaxWidth × 24 dp',
-                })}
-                style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 3 }}
-              >
-                <div style={{ display: 'flex', gap: 5 }}>
-                  {[1, 2, 3, 4].map((bar) => (
-                    <div
-                      key={bar}
-                      {...inspectAttrs({
-                        id: `${abId}-pw-bar-${bar}`,
-                        name: `Strength Segment ${bar}`,
-                        role: 'divider',
-                        bgToken: bar <= 3 ? p.statusOnlineToken : p.surfaceSecondaryToken,
-                        sizeHint: 'flex 1 × 4 dp',
-                      })}
-                      style={{
-                        flex: 1,
-                        height: 4,
-                        borderRadius: 999,
-                        backgroundColor: bar <= 3 ? p.statusOnline : p.surfaceSecondary,
-                      }}
-                    />
-                  ))}
-                </div>
-                <SpecText
-                  id={`${abId}-pw-strength-label`}
-                  name="Strength Feedback Text"
-                  variant="caption"
-                  color={p.statusOnline}
-                  colorToken={p.statusOnlineToken}
-                >
-                  Strong password · 8+ characters & symbol
-                </SpecText>
-              </div>
             </div>
 
             {/* Terms Checkbox */}
@@ -543,6 +387,100 @@ export function RegisterAccountScreen() {
             >
               <span>Send Verification Code</span>
               <ArrowRight size={17} strokeWidth={2.2} color="#FFFFFF" />
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div
+            style={{
+              height: 32,
+              marginTop: 10,
+              marginBottom: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <div style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }} />
+            <SpecText
+              id={`${abId}-divider-label`}
+              name="Divider Label"
+              variant="caption"
+              color={p.textTertiary}
+              colorToken={p.textTertiaryToken}
+            >
+              or continue with
+            </SpecText>
+            <div style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }} />
+          </div>
+
+          {/* Third-Party Social Sign-Up Buttons */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+            <div
+              {...inspectAttrs({
+                id: `${abId}-google-btn`,
+                name: 'Sign Up with Google Button',
+                role: 'button',
+                bgToken: p.surfaceElevatedToken,
+                borderToken: p.borderHairlineToken,
+                elevationDp: '1',
+                sizeHint: 'fillMaxWidth × 46 dp',
+              })}
+              style={{
+                height: 46,
+                borderRadius: 14,
+                backgroundColor: p.surfaceElevated,
+                border: '1px solid rgba(15, 23, 42, 0.12)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
+              }}
+            >
+              <GoogleLogoIcon size={18} />
+              <SpecText
+                id={`${abId}-google-label`}
+                name="Google Sign-Up Label"
+                variant="titleMedium"
+                color={p.textPrimary}
+                colorToken={p.textPrimaryToken}
+                style={{ fontSize: 14.5 }}
+              >
+                Continue with Google
+              </SpecText>
+            </div>
+
+            <div
+              {...inspectAttrs({
+                id: `${abId}-facebook-btn`,
+                name: 'Sign Up with Facebook Button',
+                role: 'button',
+                bgToken: 'Brand / Facebook Blue',
+                colorToken: 'Text / On Brand',
+                sizeHint: 'fillMaxWidth × 46 dp',
+              })}
+              style={{
+                height: 46,
+                borderRadius: 14,
+                backgroundColor: FACEBOOK_BLUE,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+              }}
+            >
+              <FacebookLogoIcon size={18} color="#FFFFFF" />
+              <SpecText
+                id={`${abId}-facebook-label`}
+                name="Facebook Sign-Up Label"
+                variant="titleMedium"
+                color="#FFFFFF"
+                colorToken="Text / On Brand"
+                style={{ fontSize: 14.5 }}
+              >
+                Continue with Facebook
+              </SpecText>
             </div>
           </div>
         </div>

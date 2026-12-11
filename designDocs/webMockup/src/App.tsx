@@ -8,6 +8,8 @@ import {
   Maximize,
   Minus,
   Moon,
+  Palette,
+  PanelLeft,
   Plus,
   Ruler,
   Smartphone,
@@ -16,6 +18,7 @@ import {
 import { ThreadlyLogoMark } from './design/components/ThreadlyIcons'
 import { SCREEN_FLOWS } from './design/registry'
 import { CanvasViewport } from './inspector/CanvasViewport'
+import { ColorStudioPanel } from './inspector/ColorStudioPanel'
 import {
   InspectorProvider,
   useInspector,
@@ -35,6 +38,11 @@ function StudioShell() {
     setShowLayoutBounds,
     showPaddingGuides,
     setShowPaddingGuides,
+    showLayersSidebar,
+    setShowLayersSidebar,
+    showColorStudio,
+    setShowColorStudio,
+    colorOverrides,
     canvasTheme,
     setCanvasTheme,
     fitAllArtboards,
@@ -89,8 +97,29 @@ function StudioShell() {
           userSelect: 'none',
         }}
       >
-        {/* Left: Brand */}
+        {/* Left: Sidebar Toggle + Brand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            onClick={() => setShowLayersSidebar((v) => !v)}
+            title={showLayersSidebar ? 'Hide left layers sidebar' : 'Show left layers sidebar'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 28,
+              height: 28,
+              borderRadius: 6,
+              border: '1px solid var(--studio-border)',
+              backgroundColor: showLayersSidebar
+                ? 'var(--studio-accent-soft)'
+                : 'var(--studio-panel-elevated)',
+              color: showLayersSidebar ? '#60A5FA' : '#A1A1AA',
+              cursor: 'pointer',
+            }}
+          >
+            <PanelLeft size={14} />
+          </button>
           <ThreadlyLogoMark size={24} color="#4F46E5" />
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span
@@ -184,8 +213,47 @@ function StudioShell() {
           })}
         </div>
 
-        {/* Right: Inspector & Zoom Controls */}
+        {/* Right: Color Studio, Inspector & Zoom Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <button
+            type="button"
+            onClick={() => setShowColorStudio((v) => !v)}
+            title="Toggle Color Studio (14 Predefined Palettes & Extracted Screen Colors)"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              height: 28,
+              padding: '0 9px',
+              borderRadius: 6,
+              border: '1px solid var(--studio-border)',
+              backgroundColor: showColorStudio
+                ? 'rgba(139, 92, 246, 0.22)'
+                : 'var(--studio-panel-elevated)',
+              color: showColorStudio ? '#DDD6FE' : '#D4D4D8',
+              fontSize: 11.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Palette size={13} />
+            Colors
+            {Object.keys(colorOverrides).length > 0 && (
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 10,
+                  padding: '1px 5px',
+                  borderRadius: 999,
+                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                  color: '#34D399',
+                }}
+              >
+                {Object.keys(colorOverrides).length}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setShowPaddingGuides((v) => !v)}
@@ -517,10 +585,11 @@ function StudioShell() {
         </button>
       </div>
 
-      {/* Main 3-Pane Figma Workspace */}
+      {/* Main Figma Workspace */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-        <LayersPanel sections={visibleSections} />
+        {showLayersSidebar && <LayersPanel sections={visibleSections} />}
         <CanvasViewport sections={visibleSections} />
+        {showColorStudio && <ColorStudioPanel />}
         <InspectorPanel />
       </div>
     </div>

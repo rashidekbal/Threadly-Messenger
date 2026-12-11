@@ -1,4 +1,4 @@
-import { AlertCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Mail, MailCheck, ShieldCheck } from 'lucide-react'
 import {
   GestureNavBar,
   PhoneScreen,
@@ -117,12 +117,213 @@ function LoginBase({
                 color={p.textSecondary}
                 colorToken={p.textSecondaryToken}
               >
-                Sign in to continue your conversations and threads.
+                Sign in with a one-time email code, or use Google or Facebook below.
               </SpecText>
             </div>
           </div>
 
-          {/* Social Login Buttons */}
+          {/* Passwordless Email-Only Form */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <SpecText
+                id={`${artboardId}-email-label`}
+                name="Email Input Label"
+                variant="labelMedium"
+                color={p.textPrimary}
+                colorToken={p.textPrimaryToken}
+              >
+                Email address
+              </SpecText>
+              <div
+                {...inspectAttrs({
+                  id: `${artboardId}-email-input`,
+                  name: hasError ? 'Email Input (Validation Error)' : 'Email Input Field',
+                  role: 'input',
+                  bgToken: hasError ? (isDark ? 'rgba(248, 113, 113, 0.10)' : '#FEF2F2') : p.surfaceSecondaryToken,
+                  borderToken: hasError ? p.statusDangerToken : p.brandPrimaryToken,
+                  sizeHint: 'fillMaxWidth × 50 dp',
+                })}
+                style={{
+                  height: 50,
+                  borderRadius: 14,
+                  backgroundColor: hasError
+                    ? isDark
+                      ? 'rgba(248, 113, 113, 0.10)'
+                      : '#FEF2F2'
+                    : p.surfaceSecondary,
+                  border: hasError
+                    ? `1.5px solid ${p.statusDanger}`
+                    : `1px solid ${p.borderHairline}`,
+                  boxShadow: hasError ? '0 0 0 3px rgba(239, 68, 68, 0.12)' : 'none',
+                  paddingLeft: 14,
+                  paddingRight: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                <span
+                  {...inspectAttrs({
+                    id: `${artboardId}-email-icon`,
+                    name: 'Email Field Icon',
+                    role: 'icon',
+                    colorToken: hasError ? p.statusDangerToken : p.textTertiaryToken,
+                  })}
+                  data-icon-name="Mail"
+                  data-icon-stroke="1.9"
+                  style={{ display: 'inline-flex', color: hasError ? p.statusDanger : p.textTertiary }}
+                >
+                  <Mail size={17} strokeWidth={1.9} />
+                </span>
+                <SpecText
+                  id={`${artboardId}-email-value`}
+                  name={hasError ? 'Invalid Email Input' : 'Entered Email Address'}
+                  variant="bodyMessage"
+                  color={p.textPrimary}
+                  colorToken={p.textPrimaryToken}
+                >
+                  {hasError ? 'maya.lin@invalid' : 'maya.lin@threadly.app'}
+                </SpecText>
+              </div>
+
+              {hasError && (
+                <div
+                  {...inspectAttrs({
+                    id: `${artboardId}-error-row`,
+                    name: 'Inline Validation Error',
+                    role: 'row',
+                    sizeHint: 'fillMaxWidth × 18 dp',
+                  })}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}
+                >
+                  <AlertCircle size={13} strokeWidth={2.2} color={p.statusDanger} />
+                  <SpecText
+                    id={`${artboardId}-error-text`}
+                    name="Error Helper Message"
+                    variant="caption"
+                    color={p.statusDanger}
+                    colorToken={p.statusDangerToken}
+                    style={{ fontSize: 12, fontWeight: 500 }}
+                  >
+                    Enter a valid email address to receive an OTP code.
+                  </SpecText>
+                </div>
+              )}
+            </div>
+
+            {/* Passwordless Info Pill */}
+            <div
+              {...inspectAttrs({
+                id: `${artboardId}-otp-note`,
+                name: 'Passwordless OTP Info Card',
+                role: 'surface',
+                bgToken: p.threadAccentBgToken,
+                sizeHint: 'fillMaxWidth × wrapContent',
+              })}
+              style={{
+                padding: '10px 12px',
+                borderRadius: 12,
+                backgroundColor: p.threadAccentBg,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 9,
+              }}
+            >
+              <ShieldCheck size={16} strokeWidth={2} color={p.brandPrimary} />
+              <SpecText
+                id={`${artboardId}-otp-note-txt`}
+                name="Passwordless Hint Text"
+                variant="caption"
+                color={p.threadAccentText}
+                colorToken={p.threadAccentTextToken}
+                style={{ fontWeight: 500, lineHeight: '16px' }}
+              >
+                No password required. Tapping Sign In sends a 6-digit OTP to your email.
+              </SpecText>
+            </div>
+
+            {/* Sign In -> Send OTP CTA */}
+            <div
+              {...inspectAttrs({
+                id: `${artboardId}-submit-btn`,
+                name: 'Sign In (Send OTP) CTA',
+                role: 'button',
+                bgToken: p.brandPrimaryToken,
+                colorToken: p.brandOnPrimaryToken,
+                typeToken: TYPE_SCALE.titleMedium.token,
+                elevationDp: '4',
+                sizeHint: 'fillMaxWidth × 50 dp',
+              })}
+              style={{
+                marginTop: 4,
+                height: 50,
+                borderRadius: 14,
+                backgroundColor: p.brandPrimary,
+                color: p.brandOnPrimary,
+                fontSize: 15,
+                fontWeight: 600,
+                lineHeight: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                boxShadow: '0 8px 20px rgba(79, 70, 229, 0.25)',
+              }}
+            >
+              <span>Sign In with Email OTP</span>
+              <ArrowRight size={17} strokeWidth={2.2} color="#FFFFFF" />
+            </div>
+          </div>
+
+          {/* OR Divider */}
+          <div
+            {...inspectAttrs({
+              id: `${artboardId}-divider-row`,
+              name: 'Auth Method Divider',
+              role: 'row',
+              sizeHint: 'fillMaxWidth × 36 dp',
+            })}
+            style={{
+              height: 36,
+              marginTop: 12,
+              marginBottom: 10,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <div
+              {...inspectAttrs({
+                id: `${artboardId}-divider-left`,
+                name: 'Divider Line Left',
+                role: 'divider',
+                bgToken: p.borderHairlineToken,
+                sizeHint: 'flex 1 × 1 dp',
+              })}
+              style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }}
+            />
+            <SpecText
+              id={`${artboardId}-divider-text`}
+              name="Divider Label"
+              variant="caption"
+              color={p.textTertiary}
+              colorToken={p.textTertiaryToken}
+            >
+              or continue with
+            </SpecText>
+            <div
+              {...inspectAttrs({
+                id: `${artboardId}-divider-right`,
+                name: 'Divider Line Right',
+                role: 'divider',
+                bgToken: p.borderHairlineToken,
+                sizeHint: 'flex 1 × 1 dp',
+              })}
+              style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }}
+            />
+          </div>
+
+          {/* Third-Party Social Login Buttons */}
           <div
             {...inspectAttrs({
               id: `${artboardId}-social-group`,
@@ -222,275 +423,6 @@ function LoginBase({
               </SpecText>
             </div>
           </div>
-
-          {/* OR Divider */}
-          <div
-            {...inspectAttrs({
-              id: `${artboardId}-divider-row`,
-              name: 'Auth Method Divider',
-              role: 'row',
-              sizeHint: 'fillMaxWidth × 36 dp',
-            })}
-            style={{
-              height: 36,
-              marginTop: 8,
-              marginBottom: 8,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <div
-              {...inspectAttrs({
-                id: `${artboardId}-divider-left`,
-                name: 'Divider Line Left',
-                role: 'divider',
-                bgToken: p.borderHairlineToken,
-                sizeHint: 'flex 1 × 1 dp',
-              })}
-              style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }}
-            />
-            <SpecText
-              id={`${artboardId}-divider-text`}
-              name="Divider Label"
-              variant="caption"
-              color={p.textTertiary}
-              colorToken={p.textTertiaryToken}
-            >
-              or sign in with email
-            </SpecText>
-            <div
-              {...inspectAttrs({
-                id: `${artboardId}-divider-right`,
-                name: 'Divider Line Right',
-                role: 'divider',
-                bgToken: p.borderHairlineToken,
-                sizeHint: 'flex 1 × 1 dp',
-              })}
-              style={{ flex: 1, height: 1, backgroundColor: p.borderHairline }}
-            />
-          </div>
-
-          {/* Email & Password Form */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Email Field */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <SpecText
-                id={`${artboardId}-email-label`}
-                name="Email Input Label"
-                variant="labelMedium"
-                color={p.textPrimary}
-                colorToken={p.textPrimaryToken}
-              >
-                Email address
-              </SpecText>
-              <div
-                {...inspectAttrs({
-                  id: `${artboardId}-email-input`,
-                  name: 'Email Input Field',
-                  role: 'input',
-                  bgToken: p.surfaceSecondaryToken,
-                  borderToken: hasError ? p.borderHairlineToken : undefined,
-                  sizeHint: 'fillMaxWidth × 48 dp',
-                })}
-                style={{
-                  height: 48,
-                  borderRadius: 14,
-                  backgroundColor: p.surfaceSecondary,
-                  border: `1px solid ${p.borderHairline}`,
-                  paddingLeft: 14,
-                  paddingRight: 14,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                }}
-              >
-                <span
-                  {...inspectAttrs({
-                    id: `${artboardId}-email-icon`,
-                    name: 'Email Field Icon',
-                    role: 'icon',
-                    colorToken: p.textTertiaryToken,
-                  })}
-                  data-icon-name="Mail"
-                  data-icon-stroke="1.9"
-                  style={{ display: 'inline-flex', color: p.textTertiary }}
-                >
-                  <Mail size={17} strokeWidth={1.9} />
-                </span>
-                <SpecText
-                  id={`${artboardId}-email-value`}
-                  name={hasError ? 'Entered Email Text' : 'Email Placeholder'}
-                  variant="bodyMessage"
-                  color={hasError ? p.textPrimary : p.textTertiary}
-                  colorToken={hasError ? p.textPrimaryToken : p.textTertiaryToken}
-                >
-                  {hasError ? 'maya.lin@threadly.app' : 'you@domain.com'}
-                </SpecText>
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <SpecText
-                  id={`${artboardId}-password-label`}
-                  name="Password Input Label"
-                  variant="labelMedium"
-                  color={p.textPrimary}
-                  colorToken={p.textPrimaryToken}
-                >
-                  Password
-                </SpecText>
-                <SpecText
-                  id={`${artboardId}-forgot-link`}
-                  name="Forgot Password Link"
-                  variant="labelMedium"
-                  color={p.brandPrimary}
-                  colorToken={p.brandPrimaryToken}
-                  style={{ fontSize: 12.5 }}
-                >
-                  Forgot password?
-                </SpecText>
-              </div>
-
-              <div
-                {...inspectAttrs({
-                  id: `${artboardId}-password-input`,
-                  name: hasError ? 'Password Input (Error)' : 'Password Input Field',
-                  role: 'input',
-                  bgToken: hasError ? (isDark ? 'rgba(239, 68, 68, 0.08)' : '#FEF2F2') : p.surfaceSecondaryToken,
-                  borderToken: hasError ? p.statusDangerToken : p.borderHairlineToken,
-                  sizeHint: 'fillMaxWidth × 48 dp',
-                })}
-                style={{
-                  height: 48,
-                  borderRadius: 14,
-                  backgroundColor: hasError
-                    ? isDark
-                      ? 'rgba(248, 113, 113, 0.10)'
-                      : '#FEF2F2'
-                    : p.surfaceSecondary,
-                  border: hasError
-                    ? `1.5px solid ${p.statusDanger}`
-                    : `1px solid ${p.borderHairline}`,
-                  boxShadow: hasError ? '0 0 0 3px rgba(239, 68, 68, 0.12)' : 'none',
-                  paddingLeft: 14,
-                  paddingRight: 14,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                  <span
-                    {...inspectAttrs({
-                      id: `${artboardId}-lock-icon`,
-                      name: 'Password Lock Icon',
-                      role: 'icon',
-                      colorToken: hasError ? p.statusDangerToken : p.textTertiaryToken,
-                    })}
-                    data-icon-name="Lock"
-                    data-icon-stroke="1.9"
-                    style={{
-                      display: 'inline-flex',
-                      color: hasError ? p.statusDanger : p.textTertiary,
-                    }}
-                  >
-                    <Lock size={17} strokeWidth={1.9} />
-                  </span>
-                  <SpecText
-                    id={`${artboardId}-password-value`}
-                    name={hasError ? 'Visible Password Value' : 'Password Placeholder'}
-                    variant="bodyMessage"
-                    color={hasError ? p.textPrimary : p.textTertiary}
-                    colorToken={hasError ? p.textPrimaryToken : p.textTertiaryToken}
-                  >
-                    {hasError ? 'threadly24' : 'Enter your password'}
-                  </SpecText>
-                </div>
-
-                <span
-                  {...inspectAttrs({
-                    id: `${artboardId}-eye-icon`,
-                    name: 'Toggle Password Visibility Icon',
-                    role: 'icon',
-                    colorToken: p.textSecondaryToken,
-                  })}
-                  data-icon-name={hasError ? 'Eye' : 'EyeOff'}
-                  data-icon-stroke="1.9"
-                  style={{ display: 'inline-flex', color: p.textSecondary }}
-                >
-                  {hasError ? (
-                    <Eye size={17} strokeWidth={1.9} />
-                  ) : (
-                    <EyeOff size={17} strokeWidth={1.9} />
-                  )}
-                </span>
-              </div>
-
-              {hasError && (
-                <div
-                  {...inspectAttrs({
-                    id: `${artboardId}-error-row`,
-                    name: 'Inline Validation Error',
-                    role: 'row',
-                    sizeHint: 'fillMaxWidth × 18 dp',
-                  })}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}
-                >
-                  <AlertCircle size={13} strokeWidth={2.2} color={p.statusDanger} />
-                  <SpecText
-                    id={`${artboardId}-error-text`}
-                    name="Error Helper Message"
-                    variant="caption"
-                    color={p.statusDanger}
-                    colorToken={p.statusDangerToken}
-                    style={{ fontSize: 12, fontWeight: 500 }}
-                  >
-                    Incorrect password. 2 attempts remaining.
-                  </SpecText>
-                </div>
-              )}
-            </div>
-
-            {/* Sign In CTA */}
-            <div
-              {...inspectAttrs({
-                id: `${artboardId}-submit-btn`,
-                name: 'Sign In Primary CTA',
-                role: 'button',
-                bgToken: p.brandPrimaryToken,
-                colorToken: p.brandOnPrimaryToken,
-                typeToken: TYPE_SCALE.titleMedium.token,
-                elevationDp: '4',
-                sizeHint: 'fillMaxWidth × 50 dp',
-              })}
-              style={{
-                marginTop: 4,
-                height: 50,
-                borderRadius: 14,
-                backgroundColor: p.brandPrimary,
-                color: p.brandOnPrimary,
-                fontSize: 15,
-                fontWeight: 600,
-                lineHeight: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 8px 20px rgba(79, 70, 229, 0.25)',
-              }}
-            >
-              Sign In
-            </div>
-          </div>
         </div>
 
         {/* Bottom Switch to Registration */}
@@ -536,11 +468,123 @@ function LoginBase({
   )
 }
 
+function LoginOtpBase({
+  artboardId,
+  title,
+  palette: p,
+}: {
+  artboardId: string
+  title: string
+  palette: ThreadlyPalette
+}) {
+  const digits = ['4', '9', '1', '7', '', '']
+
+  return (
+    <PhoneScreen artboardId={artboardId} title={title} palette={p}>
+      <StatusBar artboardId={artboardId} palette={p} />
+
+      <div style={{ height: 50, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: p.surfaceSecondary, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <ArrowLeft size={18} color={p.textPrimary} />
+        </div>
+        <SpecText id={`${artboardId}-hdr`} name="OTP Header" variant="titleMedium" color={p.textPrimary} colorToken={p.textPrimaryToken}>
+          Email Sign-In OTP
+        </SpecText>
+      </div>
+
+      <div style={{ flex: 1, padding: '18px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: p.threadAccentBg, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
+            <MailCheck size={30} color={p.brandPrimary} />
+          </div>
+
+          <SpecText id={`${artboardId}-t`} name="OTP Headline" variant="brandTitle" color={p.textPrimary} colorToken={p.textPrimaryToken} style={{ textAlign: 'center' }}>
+            Enter sign-in code
+          </SpecText>
+          <SpecText id={`${artboardId}-s`} name="OTP Subtitle" variant="bodyPreview" color={p.textSecondary} colorToken={p.textSecondaryToken} style={{ textAlign: 'center', marginTop: 6 }}>
+            We sent a 6-digit login code to
+          </SpecText>
+          <SpecText id={`${artboardId}-mail`} name="Target Email" variant="titleMedium" color={p.brandPrimary} colorToken={p.brandPrimaryToken} style={{ marginTop: 4 }}>
+            maya.lin@threadly.app
+          </SpecText>
+
+          {/* 6-Digit OTP Boxes */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, width: '100%', marginTop: 26, marginBottom: 18 }}>
+            {digits.map((val, idx) => {
+              const filled = val !== ''
+              const focused = idx === 4
+              return (
+                <div
+                  key={idx}
+                  {...inspectAttrs({
+                    id: `${artboardId}-box-${idx}`,
+                    name: `OTP Digit ${idx + 1}`,
+                    role: 'input',
+                    bgToken: filled ? p.surfaceElevatedToken : p.surfaceSecondaryToken,
+                    borderToken: focused || filled ? p.brandPrimaryToken : p.borderHairlineToken,
+                    sizeHint: '48 × 54 dp',
+                  })}
+                  style={{
+                    height: 54,
+                    borderRadius: 13,
+                    backgroundColor: filled ? p.surfaceElevated : p.surfaceSecondary,
+                    border: focused ? `2px solid ${p.brandPrimary}` : filled ? `1.5px solid ${p.brandPrimary}` : `1px solid ${p.borderHairline}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontSize: 21,
+                    fontWeight: 700,
+                    color: p.textPrimary,
+                  }}
+                >
+                  {val}
+                </div>
+              )
+            })}
+          </div>
+
+          <SpecText id={`${artboardId}-resend`} name="Resend Code Timer" variant="caption" color={p.textSecondary} colorToken={p.textSecondaryToken}>
+            Resend code in 00:34 · Change email
+          </SpecText>
+        </div>
+
+        <div
+          {...inspectAttrs({
+            id: `${artboardId}-verify-btn`,
+            name: 'Verify & Sign In Button',
+            role: 'button',
+            bgToken: p.brandPrimaryToken,
+            sizeHint: 'fillMaxWidth × 50 dp',
+          })}
+          style={{
+            height: 50,
+            borderRadius: 14,
+            backgroundColor: p.brandPrimary,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            boxShadow: '0 8px 20px rgba(79, 70, 229, 0.25)',
+          }}
+        >
+          <SpecText id={`${artboardId}-verify-txt`} name="Verify & Sign In Text" variant="titleMedium" color="#FFFFFF">
+            Verify & Sign In
+          </SpecText>
+          <ArrowRight size={17} color="#FFFFFF" />
+        </div>
+      </div>
+
+      <GestureNavBar artboardId={artboardId} palette={p} />
+    </PhoneScreen>
+  )
+}
+
 export function LoginDefaultScreen() {
   return (
     <LoginBase
       artboardId="login-default"
-      title="Login / Default"
+      title="Login / Email OTP (Light)"
       palette={LIGHT_PALETTE}
       hasError={false}
     />
@@ -551,7 +595,7 @@ export function LoginErrorScreen() {
   return (
     <LoginBase
       artboardId="login-error"
-      title="Login / Validation Error"
+      title="Login / Email Validation Error"
       palette={LIGHT_PALETTE}
       hasError={true}
     />
@@ -562,9 +606,29 @@ export function LoginDarkScreen() {
   return (
     <LoginBase
       artboardId="login-dark"
-      title="Login / Dark Mode"
+      title="Login / Email OTP (Dark)"
       palette={DARK_PALETTE}
       hasError={false}
+    />
+  )
+}
+
+export function LoginOtpScreen() {
+  return (
+    <LoginOtpBase
+      artboardId="login-otp-light"
+      title="Login / Verify Email OTP (Light)"
+      palette={LIGHT_PALETTE}
+    />
+  )
+}
+
+export function LoginOtpDarkScreen() {
+  return (
+    <LoginOtpBase
+      artboardId="login-otp-dark"
+      title="Login / Verify Email OTP (Dark)"
+      palette={DARK_PALETTE}
     />
   )
 }

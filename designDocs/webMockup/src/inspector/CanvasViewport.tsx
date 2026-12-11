@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Component, Maximize, Moon, Sun } from 'lucide-react'
+import { applyColorOverrides, extractColorsFromCanvas } from '../design/colorStudio'
 import { useInspector } from './InspectorContext'
 import type { ArtboardDefinition, ScreenFlowSection } from './types'
 
@@ -160,7 +161,8 @@ function ArtboardFrame({ artboard }: { artboard: ArtboardDefinition }) {
         style={{
           position: 'relative',
           width: artboard.widthDp,
-          height: isSheet ? 'auto' : artboard.heightDp,
+          minHeight: isSheet ? 'auto' : artboard.heightDp,
+          height: 'auto',
           borderRadius: isSheet ? 18 : 36,
           boxShadow:
             artboard.theme === 'dark'
@@ -347,6 +349,8 @@ export function CanvasViewport({ sections }: { sections: ScreenFlowSection[] }) 
     selectedArtboardId,
     showLayoutBounds,
     canvasTheme,
+    colorOverrides,
+    setExtractedColors,
     clearSelection,
     focusArtboard,
     focusSection,
@@ -361,6 +365,7 @@ export function CanvasViewport({ sections }: { sections: ScreenFlowSection[] }) 
   const [edgeScrollDir, setEdgeScrollDir] = useState<'left' | 'right' | null>(null)
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
   const vpElRef = useRef<HTMLDivElement | null>(null)
+  const canvasRootElRef = useRef<HTMLDivElement | null>(null)
   const zoomRef = useRef(zoom)
   const panRef = useRef(pan)
   const ctrlPressedRef = useRef(false)
@@ -370,6 +375,31 @@ export function CanvasViewport({ sections }: { sections: ScreenFlowSection[] }) 
     inside: false,
   })
   const isPanningRef = useRef(false)
+
+  const colorOverridesRef = useRef(colorOverrides)
+  useEffect(() => {
+    colorOverridesRef.current = colorOverrides
+  }, [colorOverrides])
+
+  useEffect(() => {
+    const rootEl = canvasRootElRef.current
+    if (!rootEl) return
+    const raf = window.requestAnimationFrame(() => {
+      const entries = extractColorsFromCanvas(rootEl)
+      setExtractedColors(entries)
+      applyColorOverrides(rootEl, colorOverridesRef.current)
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [sections, setExtractedColors])
+
+  useEffect(() => {
+    const rootEl = canvasRootElRef.current
+    if (!rootEl) return
+    const raf = window.requestAnimationFrame(() => {
+      applyColorOverrides(rootEl, colorOverrides)
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [colorOverrides])
 
   useEffect(() => {
     zoomRef.current = zoom
@@ -644,7 +674,10 @@ export function CanvasViewport({ sections }: { sections: ScreenFlowSection[] }) 
     >
       {/* Transformed Figma Canvas Layer */}
       <div
-        ref={(el) => setContentRootRef(el)}
+        ref={(el) => {
+          canvasRootElRef.current = el
+          setContentRootRef(el)
+        }}
         style={{
           position: 'absolute',
           top: 0,

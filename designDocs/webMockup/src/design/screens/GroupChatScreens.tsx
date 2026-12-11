@@ -158,7 +158,7 @@ function GroupSelectMembersBase({ artboardId, palette: p }: { artboardId: string
       </div>
 
       {/* Contacts Checklist */}
-      <div style={{ flex: 1, backgroundColor: p.bgCanvas, padding: '8px 14px', position: 'relative', overflowY: 'auto' }}>
+      <div className="phone-scroll-area" style={{ flex: 1, backgroundColor: p.bgCanvas, padding: '8px 14px', position: 'relative', overflowY: 'auto' }}>
         <SpecText id={`${artboardId}-dir-lbl`} name="Connections Header" variant="caption" color={p.textTertiary} colorToken={p.textTertiaryToken} style={{ marginBottom: 6 }}>
           CONNECTIONS
         </SpecText>

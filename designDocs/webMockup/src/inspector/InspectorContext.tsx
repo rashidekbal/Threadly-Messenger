@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { PREDEFINED_PALETTES, type ExtractedColorEntry } from '../design/colorStudio'
 import { extractNodeSpec } from './measure'
 import type { ExtractedSpec } from './types'
 
@@ -31,6 +32,17 @@ interface InspectorContextValue {
   setShowLayoutBounds: React.Dispatch<React.SetStateAction<boolean>>
   showPaddingGuides: boolean
   setShowPaddingGuides: React.Dispatch<React.SetStateAction<boolean>>
+  showLayersSidebar: boolean
+  setShowLayersSidebar: React.Dispatch<React.SetStateAction<boolean>>
+  showColorStudio: boolean
+  setShowColorStudio: React.Dispatch<React.SetStateAction<boolean>>
+  extractedColors: ExtractedColorEntry[]
+  setExtractedColors: React.Dispatch<React.SetStateAction<ExtractedColorEntry[]>>
+  colorOverrides: Record<string, string>
+  activePaletteId: string | null
+  applyPredefinedPalette: (paletteId: string) => void
+  updateColorOverride: (origHex: string, nextHex: string) => void
+  resetColors: () => void
   canvasTheme: 'dark' | 'light'
   setCanvasTheme: React.Dispatch<React.SetStateAction<'dark' | 'light'>>
   copiedToast: string | null
@@ -76,8 +88,39 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
 
   const [showLayoutBounds, setShowLayoutBounds] = useState(false)
   const [showPaddingGuides, setShowPaddingGuides] = useState(true)
+  const [showLayersSidebar, setShowLayersSidebar] = useState(true)
+  const [showColorStudio, setShowColorStudio] = useState(true)
+  const [extractedColors, setExtractedColors] = useState<ExtractedColorEntry[]>([])
+  const [colorOverrides, setColorOverrides] = useState<Record<string, string>>({})
+  const [activePaletteId, setActivePaletteId] = useState<string | null>('default-indigo')
   const [canvasTheme, setCanvasTheme] = useState<'dark' | 'light'>('dark')
   const [copiedToast, setCopiedToast] = useState<string | null>(null)
+
+  const applyPredefinedPalette = useCallback((paletteId: string) => {
+    const found = PREDEFINED_PALETTES.find((p) => p.id === paletteId)
+    if (!found) return
+    setColorOverrides({ ...found.overrides })
+    setActivePaletteId(found.id)
+  }, [])
+
+  const updateColorOverride = useCallback((origHex: string, nextHex: string) => {
+    const key = origHex.toUpperCase()
+    const val = nextHex.toUpperCase()
+    setActivePaletteId(null)
+    setColorOverrides((prev) => {
+      if (val === key) {
+        const next = { ...prev }
+        delete next[key]
+        return next
+      }
+      return { ...prev, [key]: val }
+    })
+  }, [])
+
+  const resetColors = useCallback(() => {
+    setColorOverrides({})
+    setActivePaletteId('default-indigo')
+  }, [])
 
   const artboardRefs = useRef<Map<string, HTMLElement>>(new Map())
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map())
@@ -291,6 +334,17 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
         setShowLayoutBounds,
         showPaddingGuides,
         setShowPaddingGuides,
+        showLayersSidebar,
+        setShowLayersSidebar,
+        showColorStudio,
+        setShowColorStudio,
+        extractedColors,
+        setExtractedColors,
+        colorOverrides,
+        activePaletteId,
+        applyPredefinedPalette,
+        updateColorOverride,
+        resetColors,
         canvasTheme,
         setCanvasTheme,
         copiedToast,

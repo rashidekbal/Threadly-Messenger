@@ -52,11 +52,12 @@ export function PhoneScreen({
         name: `${title} / Screen Background`,
         role: 'screen',
         bgToken: palette.bgCanvasToken,
-        sizeHint: '390 × 844 dp',
+        sizeHint: '390 × min 844 dp',
       })}
       style={{
         width: 390,
-        height: 844,
+        minHeight: 844,
+        height: 'auto',
         backgroundColor: palette.bgCanvas,
         color: palette.textPrimary,
         fontFamily: "'Inter', sans-serif",

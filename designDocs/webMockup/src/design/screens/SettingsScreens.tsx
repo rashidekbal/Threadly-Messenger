@@ -775,12 +775,19 @@ export function SettingsAccountScreen() {
   )
 }
 
-export function SettingsPrivacyScreen() {
-  const abId = 'settings-privacy'
-  const p = LIGHT_PALETTE
+function SettingsPrivacyBase({
+  abId,
+  title,
+  palette: p,
+}: {
+  abId: string
+  title: string
+  palette: ThreadlyPalette
+}) {
+  const isDark = p.mode === 'dark'
 
   return (
-    <PhoneScreen artboardId={abId} title="Settings / Privacy" palette={p}>
+    <PhoneScreen artboardId={abId} title={title} palette={p}>
       <StatusBar artboardId={abId} palette={p} />
       <SettingsSubHeader artboardId={abId} title="Privacy" palette={p} />
 
@@ -832,7 +839,7 @@ export function SettingsPrivacyScreen() {
             id={`${abId}-timer`}
             title="Default message timer"
             subtitle="Start new chats with disappearing messages"
-            valueTag="24 hours"
+            valueTag="7 days"
             icon={<Timer size={17} color={p.brandPrimary} />}
             iconBg={p.brandSoft}
             iconBgToken={p.brandSoftToken}
@@ -840,14 +847,14 @@ export function SettingsPrivacyScreen() {
           />
         </CategoryGroup>
 
-        <CategoryGroup id={`${abId}-discover`} label="Discover & Messaging Privacy" palette={p}>
+        <CategoryGroup id={`${abId}-discover`} label="Network, Discovery, Stories & Groups" palette={p}>
           <SettingRow
             id={`${abId}-discover-who`}
             title="Who can find me via Discover"
             subtitle="Nobody, Only 2nd, Only 3rd, or Both"
             valueTag="Only 2nd"
             icon={<Compass size={17} color="#8B5CF6" />}
-            iconBg="#F5F3FF"
+            iconBg={isDark ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF'}
             iconBgToken="Category / Violet Soft"
             palette={p}
           />
@@ -857,7 +864,7 @@ export function SettingsPrivacyScreen() {
             subtitle="Only connections or Anyone"
             valueTag="Only connections"
             icon={<MessageSquare size={17} color="#0EA5E9" />}
-            iconBg="#EFF6FF"
+            iconBg={isDark ? 'rgba(14, 165, 233, 0.16)' : '#EFF6FF'}
             iconBgToken="Category / Sky Soft"
             showDivider
             palette={p}
@@ -867,7 +874,7 @@ export function SettingsPrivacyScreen() {
             title="Show my mutual connections to others"
             subtitle="Hide or show that you are connected with mutual contacts"
             icon={<Network size={17} color="#10B981" />}
-            iconBg="#ECFDF5"
+            iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'}
             iconBgToken="Category / Green Soft"
             toggle={true}
             showDivider
@@ -879,42 +886,54 @@ export function SettingsPrivacyScreen() {
             subtitle="Everyone, Only connections, or No one"
             valueTag="Only connections"
             icon={<MessageSquare size={17} color="#8B5CF6" />}
-            iconBg="#F5F3FF"
+            iconBg={isDark ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF'}
             iconBgToken="Category / Violet Soft"
+            showDivider
+            palette={p}
+          />
+          <SettingRow
+            id={`${abId}-groups`}
+            title="Who can add me to groups"
+            subtitle="Anyone / Only connections · Requires approval / Auto"
+            valueTag="Requires approval"
+            icon={<Users size={17} color="#0EA5E9" />}
+            iconBg={isDark ? 'rgba(14, 165, 233, 0.16)' : '#EFF6FF'}
+            iconBgToken="Category / Sky Soft"
             showDivider
             palette={p}
           />
         </CategoryGroup>
 
-        <CategoryGroup id={`${abId}-controls`} label="Calls, Groups & App Lock" palette={p}>
-          <SettingRow
-            id={`${abId}-groups`}
-            title="Groups"
-            subtitle="Who can add me: My contacts"
-            icon={<Users size={17} color="#0EA5E9" />}
-            iconBg="#EFF6FF"
-            iconBgToken="Category / Sky Soft"
-            palette={p}
-          />
+        <CategoryGroup id={`${abId}-controls`} label="Calls, Blocking & Vault Security" palette={p}>
           <SettingRow
             id={`${abId}-calls`}
             title="Silence unknown callers"
             subtitle="Calls from unknown numbers are silenced"
             icon={<PhoneIncoming size={17} color="#10B981" />}
-            iconBg="#ECFDF5"
+            iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'}
             iconBgToken="Category / Green Soft"
             toggle={true}
-            showDivider
             palette={p}
           />
           <SettingRow
             id={`${abId}-blocked`}
             title="Blocked contacts"
-            subtitle="Manage blocked accounts"
+            subtitle="Manage blocked & unblocked accounts"
             valueTag="3"
             icon={<Ban size={17} color={p.statusDanger} />}
-            iconBg="#FEE2E2"
+            iconBg={isDark ? 'rgba(239, 68, 68, 0.16)' : '#FEE2E2'}
             iconBgToken="Semantic / Red Soft"
+            showDivider
+            palette={p}
+          />
+          <SettingRow
+            id={`${abId}-chatlock`}
+            title="Chat lock & secret code"
+            subtitle="Hide and lock private threads with biometrics"
+            valueTag="2 locked"
+            icon={<Lock size={17} color={p.brandPrimary} />}
+            iconBg={p.brandSoft}
+            iconBgToken={p.brandSoftToken}
             showDivider
             palette={p}
           />
@@ -923,9 +942,30 @@ export function SettingsPrivacyScreen() {
             title="App lock"
             subtitle="Biometric unlock after 1 minute"
             icon={<LockKeyhole size={17} color="#8B5CF6" />}
-            iconBg="#F5F3FF"
+            iconBg={isDark ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF'}
             iconBgToken="Category / Violet Soft"
             toggle={true}
+            showDivider
+            palette={p}
+          />
+          <SettingRow
+            id={`${abId}-2fa`}
+            title="Two-step verification (2FA PIN)"
+            subtitle="6-digit recovery PIN on new logins"
+            valueTag="On"
+            icon={<KeyRound size={17} color="#F59E0B" />}
+            iconBg={isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB'}
+            iconBgToken="Category / Amber Soft"
+            showDivider
+            palette={p}
+          />
+          <SettingRow
+            id={`${abId}-safety`}
+            title="Verify E2EE security codes"
+            subtitle="Compare 60-digit keys & QR codes"
+            icon={<ShieldCheck size={17} color="#10B981" />}
+            iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'}
+            iconBgToken="Category / Green Soft"
             showDivider
             palette={p}
           />
@@ -934,6 +974,26 @@ export function SettingsPrivacyScreen() {
 
       <GestureNavBar artboardId={abId} palette={p} bgColor={p.surfacePrimary} bgToken={p.surfacePrimaryToken} />
     </PhoneScreen>
+  )
+}
+
+export function SettingsPrivacyScreen() {
+  return (
+    <SettingsPrivacyBase
+      abId="settings-privacy"
+      title="Settings / Privacy (Light)"
+      palette={LIGHT_PALETTE}
+    />
+  )
+}
+
+export function SettingsPrivacyDarkScreen() {
+  return (
+    <SettingsPrivacyBase
+      abId="settings-privacy-dark"
+      title="Settings / Privacy (Dark)"
+      palette={DARK_PALETTE}
+    />
   )
 }
 
@@ -1754,4 +1814,137 @@ export function SettingsStoryReplyPrivacyLightScreen() {
 }
 export function SettingsStoryReplyPrivacyDarkScreen() {
   return <SettingsStoryReplyPrivacyBase artboardId="settings-story-reply-dark" palette={DARK_PALETTE} />
+}
+
+function SettingsGroupPrivacyBase({ artboardId, palette: p }: { artboardId: string; palette: ThreadlyPalette }) {
+  const isDark = p.mode === 'dark'
+
+  const whoOptions = [
+    {
+      key: 'anyone',
+      title: 'Anyone',
+      subtitle: 'Any Threadly user can add or invite you to a group',
+      selected: false,
+    },
+    {
+      key: 'connections',
+      title: 'Only my connections',
+      subtitle: 'Only your 1st-degree connections can add you to groups',
+      selected: true,
+    },
+  ]
+
+  const approvalOptions = [
+    {
+      key: 'requires',
+      title: 'Requires approval',
+      subtitle: 'Hold additions as pending invite requests until you tap Accept',
+      selected: true,
+    },
+    {
+      key: 'auto',
+      title: 'Auto-approve',
+      subtitle: 'Automatically join groups added by allowed contacts immediately',
+      selected: false,
+    },
+  ]
+
+  return (
+    <PhoneScreen artboardId={artboardId} title={`Settings / Group Privacy (${isDark ? 'Dark' : 'Light'})`} palette={p}>
+      <StatusBar artboardId={artboardId} palette={p} />
+      <SettingsSubHeader artboardId={artboardId} title="Group Add & Approval" palette={p} />
+
+      <div
+        className="phone-scroll-area"
+        style={{
+          flex: 1,
+          backgroundColor: p.surfacePrimary,
+          padding: 14,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+          overflowY: 'auto',
+        }}
+      >
+        <div
+          {...inspectAttrs({
+            id: `${artboardId}-info-card`,
+            name: 'Group Privacy Info Card',
+            role: 'surface',
+            bgToken: p.threadAccentBgToken,
+            sizeHint: 'fillMaxWidth × wrapContent',
+          })}
+          style={{
+            padding: 13,
+            borderRadius: 16,
+            backgroundColor: p.threadAccentBg,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 11,
+          }}
+        >
+          <div style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: isDark ? p.surfaceElevated : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Users size={18} color={p.brandPrimary} />
+          </div>
+          <div>
+            <SpecText id={`${artboardId}-info-t`} name="Info Title" variant="titleMedium" color={p.threadAccentText} colorToken={p.threadAccentTextToken} style={{ fontSize: 13.5 }}>
+              Group Invite & Join Controls
+            </SpecText>
+            <SpecText id={`${artboardId}-info-s`} name="Info Subtitle" variant="caption" color={p.threadAccentText} colorToken={p.threadAccentTextToken} style={{ fontWeight: 400, lineHeight: '16px', marginTop: 2 }}>
+              Decide who can add you to groups and whether you want to approve group invites before joining.
+            </SpecText>
+          </div>
+        </div>
+
+        <RadioOptionList
+          abId={artboardId}
+          groupId={`${artboardId}-who-radio`}
+          label="Who Can Add Me to Groups"
+          options={whoOptions}
+          palette={p}
+        />
+
+        <RadioOptionList
+          abId={artboardId}
+          groupId={`${artboardId}-approval-radio`}
+          label="Join Approval Mode"
+          options={approvalOptions}
+          palette={p}
+        />
+
+        <CategoryGroup id={`${artboardId}-extra`} label="Pending Invite Preferences" palette={p}>
+          <SettingRow
+            id={`${artboardId}-notify`}
+            title="Notify on pending group invites"
+            subtitle="Alert me when someone asks to add me to a group"
+            icon={<Bell size={17} color={p.brandPrimary} />}
+            iconBg={p.brandSoft}
+            iconBgToken={p.brandSoftToken}
+            toggle={true}
+            palette={p}
+          />
+          <SettingRow
+            id={`${artboardId}-blocked-note`}
+            title="Blocked contacts"
+            subtitle="Blocked accounts can never add or invite you"
+            icon={<Ban size={17} color={p.statusDanger} />}
+            iconBg={isDark ? 'rgba(239, 68, 68, 0.16)' : '#FEE2E2'}
+            iconBgToken="Semantic / Red Soft"
+            chevron={false}
+            showDivider
+            palette={p}
+          />
+        </CategoryGroup>
+      </div>
+
+      <GestureNavBar artboardId={artboardId} palette={p} bgColor={p.surfacePrimary} bgToken={p.surfacePrimaryToken} />
+    </PhoneScreen>
+  )
+}
+
+export function SettingsGroupPrivacyLightScreen() {
+  return <SettingsGroupPrivacyBase artboardId="settings-group-privacy-light" palette={LIGHT_PALETTE} />
+}
+export function SettingsGroupPrivacyDarkScreen() {
+  return <SettingsGroupPrivacyBase artboardId="settings-group-privacy-dark" palette={DARK_PALETTE} />
 }
