@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "597f0deaf0c784a6",
+        "id": "587c47d260e6bf82",
         "type": "tabs",
         "children": [
           {
-            "id": "c4b587b17f863fc3",
+            "id": "92f82c42e6307058",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Settings.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "Settings"
             }
           }
         ]
@@ -79,8 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "e25cfc666a506771",
@@ -182,11 +185,41 @@
       "bases:Create new base": false
     }
   },
-  "active": "c4b587b17f863fc3",
+  "active": "92f82c42e6307058",
   "lastOpenFiles": [
+    "Features list.md",
+    "Settings/Storage & Data Settings.md",
+    "Settings/Notifications Settings.md",
+    "Settings/Chats Settings.md",
+    "Settings/Account/Two-Step Verification (2FA PIN).md",
+    "Settings/Account/Account Settings.md",
+    "Settings/Account/Linked Devices.md",
+    "Settings/Calls & Audio/Calls & Audio Settings.md",
+    "Settings/Calls & Audio/Audio Call DSP Settings.md",
+    "Customization/Story Appearance Customization.md",
+    "Customization/Light & Dark Theme Palettes.md",
+    "Customization/Customize Call Screen.md",
+    "Customization/Color Studio & Predefined Palettes.md",
+    "Customization/Chat Wallpapers & Textures.md",
+    "Settings.md",
+    "Notifications Settings.md",
+    "Settings/Privacy/Message Privacy.md",
+    "Settings/Privacy/Mutual Connections Visibility.md",
+    "Settings/Privacy/Discover Privacy.md",
+    "Settings/Privacy/Disappearing Messages.md",
+    "Settings/Privacy/Profile Info & Read Receipts.md",
+    "Settings/Privacy/Privacy Settings.md",
+    "Settings/Account",
+    "Customization",
+    "Settings/Calls & Audio",
+    "Settings/Privacy/E2EE Security Verification.md",
+    "Settings/Privacy/Chat Lock & App Lock.md",
+    "Settings/Privacy/Blocked Contacts.md",
+    "Settings/Privacy/Group Add & Approval Privacy.md",
+    "Settings/Privacy",
+    "Settings",
+    "Untitled.base",
     "Untitled.canvas",
-    "Welcome.md",
-    "Untitled.md",
     "Untitled"
   ]
 }

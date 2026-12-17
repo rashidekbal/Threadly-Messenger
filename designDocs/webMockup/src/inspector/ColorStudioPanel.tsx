@@ -8,7 +8,7 @@ import { useInspector } from './InspectorContext'
 
 const GROUP_FILTERS: Array<'All' | ColorGroup> = ['All', 'Brand', 'Surface', 'Text', 'Status', 'Accent']
 
-export function ColorStudioPanel() {
+export function ColorStudioPanel({ onClose }: { onClose?: () => void } = {}) {
   const {
     extractedColors,
     colorOverrides,
@@ -106,7 +106,7 @@ export function ColorStudioPanel() {
           )}
           <button
             type="button"
-            onClick={() => setShowColorStudio(false)}
+            onClick={() => (onClose ? onClose() : setShowColorStudio(false))}
             title="Close Color Studio"
             style={{
               width: 24,

@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="bg_primary">#FFFFFFFF</color>
+
+<!--    surface-->
+    <color name="surface_input_filed">#EEF1F7</color>
+    <color name="surface_pill_bg">#EEF2FF</color>
+    <color name="surface_facebook_blue">#1877F2</color>
+    <color name="surface_btn_navigation">#EEF1F7</color>
+    <color name="surface_Subtle_light">#F7F8FC</color>
+
+<!--    iconTint-->
+    <color name="muted_slate">#94A3B8</color>
+
+
+<!--    text-->
+    <color name="text_primary_ink">#0F172A</color>
+    <color name="text_secondary_slate">#475569</color>
+    <color name="text_muted_slate">#94A3B8</color>
+    <color name="text_thread_indigo">#4F46E5</color>
+    <color name="text_pill_indigo">#4338CA</color>
+    <color name="text_otp">#0F172A</color>
+
+<!--    border colors-->
+    <color name="border_input_normal">#140F172A</color>
+    <color name="border_hairline">#0F172A</color>
+
+<!--    permanent Colors-->
+    <color name="complete_white">#FFFFFF</color>
+
+
+<!--    generic-->
+    <color name="alert_red">#EF4444</color>
 </resources>

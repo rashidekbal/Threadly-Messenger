@@ -10,9 +10,16 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ThreadlyMessenger">
+        android:theme="@style/Theme.ThreadlyMessenger"
+        >
         <activity
             android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+
+        </activity>
+        <activity
+            android:name=".screens.auth.ActivityAuth"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

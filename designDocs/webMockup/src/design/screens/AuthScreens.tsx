@@ -9,7 +9,6 @@ import {
 import {
   FacebookLogoIcon,
   GoogleLogoIcon,
-  ThreadlyLogoMark,
 } from '../components/ThreadlyIcons'
 import { DARK_PALETTE, LIGHT_PALETTE, TYPE_SCALE, type ThreadlyPalette } from '../tokens'
 
@@ -64,31 +63,15 @@ function LoginBase({
             })}
             style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div
-                {...inspectAttrs({
-                  id: `${artboardId}-logo`,
-                  name: 'Threadly Brand Mark',
-                  role: 'icon',
-                  bgToken: p.brandPrimaryToken,
-                  sizeHint: '40 × 40 dp',
-                })}
-                data-icon-name="ThreadlyLogoMark"
-                data-icon-stroke="1.9"
-                style={{ display: 'inline-flex' }}
-              >
-                <ThreadlyLogoMark size={40} color={p.brandPrimary} />
-              </div>
-              <SpecText
-                id={`${artboardId}-app-name`}
-                name="App Wordmark"
-                variant="screenTitle"
-                color={p.textPrimary}
-                colorToken={p.textPrimaryToken}
-              >
-                Threadly
-              </SpecText>
-            </div>
+            <SpecText
+              id={`${artboardId}-app-name`}
+              name="App Wordmark"
+              variant="brandTitle"
+              color={p.textPrimary}
+              colorToken={p.textPrimaryToken}
+            >
+              Threadly
+            </SpecText>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span

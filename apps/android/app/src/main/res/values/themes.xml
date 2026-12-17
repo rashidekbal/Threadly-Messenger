@@ -1,9 +1,36 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.ThreadlyMessenger" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
     <style name="Theme.ThreadlyMessenger" parent="Base.Theme.ThreadlyMessenger" />
+    <style name="regular_pill_btn_style">
+        <item name="fontWeight">600</item>
+        <item name="android:textSize">@dimen/sp_15</item>
+
+    </style>
+    <style name="otp_field"
+        >
+        <item name="strokeWidth">@dimen/dp_1</item>
+        <item name="cardCornerRadius">@dimen/dp_16</item>
+    </style>
+    <style name="otp_filed_input">
+        <item name="fontWeight">900</item>
+        <item name="android:textSize">@dimen/sp_23</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:maxLength">1</item>
+        <item name="android:textColor">@color/text_otp</item>
+
+    </style>
+    <style name="page_title">
+        <item name="android:textSize">@dimen/sp_18</item>
+        <item name="fontWeight">900</item>
+       <item name="android:layout_marginStart">@dimen/dp_10</item>
+        <item name="android:textColor">@color/text_primary_ink</item>
+    </style>
+    <style name="page_fragment_main_insets">
+        <item name="android:paddingTop">@dimen/dp_22</item>
+        <item name="android:paddingBottom">@dimen/dp_16</item>
+        <item name="android:paddingHorizontal">@dimen/dp_14</item>
+    </style>
 </resources>

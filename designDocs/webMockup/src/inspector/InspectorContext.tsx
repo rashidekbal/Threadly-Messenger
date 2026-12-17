@@ -1,7 +1,7 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { PREDEFINED_PALETTES, type ExtractedColorEntry } from '../design/colorStudio'
-import { extractNodeSpec } from './measure'
-import type { ExtractedSpec } from './types'
+import { computeDistanceGuides, extractNodeSpec } from './measure'
+import type { DistanceGuide, ExtractedSpec } from './types'
 
 export interface OverlayBox {
   x: number
@@ -17,6 +17,11 @@ export type CanvasAreaFilter = 'all' | 'screens' | 'components'
 interface InspectorContextValue {
   zoom: number
   setZoom: React.Dispatch<React.SetStateAction<number>>
+  dedicatedZoom: number
+  setDedicatedZoom: React.Dispatch<React.SetStateAction<number>>
+  focusedArtboardId: string | null
+  openDedicatedScreen: (artboardId: string) => void
+  closeDedicatedScreen: () => void
   pan: { x: number; y: number }
   setPan: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>
   areaFilter: CanvasAreaFilter
@@ -28,6 +33,7 @@ interface InspectorContextValue {
   hoveredId: string | null
   hoveredArtboardId: string | null
   hoveredBox: OverlayBox | null
+  hoveredGuides: DistanceGuide[]
   showLayoutBounds: boolean
   setShowLayoutBounds: React.Dispatch<React.SetStateAction<boolean>>
   showPaddingGuides: boolean
@@ -64,6 +70,14 @@ interface InspectorContextValue {
 
 const InspectorContext = createContext<InspectorContextValue | null>(null)
 
+function getInitialScreenParam(): string | null {
+  try {
+    return new URLSearchParams(window.location.search).get('screen')
+  } catch {
+    return null
+  }
+}
+
 function getScaleFromRoot(root: HTMLElement): number {
   const matrix = window.getComputedStyle(root).transform
   if (matrix && matrix !== 'none') {
@@ -75,6 +89,8 @@ function getScaleFromRoot(root: HTMLElement): number {
 
 export function InspectorProvider({ children }: { children: React.ReactNode }) {
   const [zoom, setZoom] = useState(0.8)
+  const [dedicatedZoom, setDedicatedZoom] = useState(1)
+  const [focusedArtboardId, setFocusedArtboardId] = useState<string | null>(() => getInitialScreenParam())
   const [pan, setPan] = useState({ x: 48, y: 36 })
   const [areaFilter, setAreaFilter] = useState<CanvasAreaFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -85,6 +101,7 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [hoveredArtboardId, setHoveredArtboardId] = useState<string | null>(null)
   const [hoveredBox, setHoveredBox] = useState<OverlayBox | null>(null)
+  const [hoveredGuides, setHoveredGuides] = useState<DistanceGuide[]>([])
 
   const [showLayoutBounds, setShowLayoutBounds] = useState(false)
   const [showPaddingGuides, setShowPaddingGuides] = useState(true)
@@ -95,6 +112,8 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
   const [activePaletteId, setActivePaletteId] = useState<string | null>('default-indigo')
   const [canvasTheme, setCanvasTheme] = useState<'dark' | 'light'>('dark')
   const [copiedToast, setCopiedToast] = useState<string | null>(null)
+
+  const activeZoom = focusedArtboardId ? dedicatedZoom : zoom
 
   const applyPredefinedPalette = useCallback((paletteId: string) => {
     const found = PREDEFINED_PALETTES.find((p) => p.id === paletteId)
@@ -127,6 +146,18 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
   const viewportRef = useRef<HTMLElement | null>(null)
   const contentRootRef = useRef<HTMLElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
+  const hoveredTargetRef = useRef<{ el: HTMLElement; artboardEl: HTMLElement } | null>(null)
+  const selectedRef = useRef<{
+    id: string | null
+    artboardId: string | null
+    box: OverlayBox | null
+    isRoot: boolean
+  }>({
+    id: null,
+    artboardId: null,
+    box: null,
+    isRoot: false,
+  })
 
   const copyValue = useCallback((value: string, label?: string) => {
     navigator.clipboard?.writeText(value).catch(() => {})
@@ -159,21 +190,33 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
 
   const selectNodeEl = useCallback(
     (el: HTMLElement, artboardEl: HTMLElement, zoomOverride?: number) => {
-      const z = zoomOverride ?? zoom
+      const z = zoomOverride ?? activeZoom
       const spec = extractNodeSpec(el, artboardEl, z)
-      setSelectedId(spec.id)
-      setSelectedArtboardId(spec.artboardId)
-      setSelectedSpec(spec)
-      setSelectedBox({
+      const isRoot = el === artboardEl
+      const nextBox: OverlayBox = {
         x: spec.xDp,
         y: spec.yDp,
         width: spec.widthDp,
         height: spec.heightDp,
         padding: spec.padding,
         label: `${spec.name} · ${spec.widthDp} × ${spec.heightDp} dp`,
-      })
+      }
+      selectedRef.current = { id: spec.id, artboardId: spec.artboardId, box: nextBox, isRoot }
+      setSelectedId(spec.id)
+      setSelectedArtboardId(spec.artboardId)
+      setSelectedSpec(spec)
+      setSelectedBox(nextBox)
+
+      const curHover = hoveredTargetRef.current
+      if (curHover) {
+        const hoverId = curHover.el.dataset.inspectId ?? `__auto_${curHover.el.tagName}`
+        const hoverAbId = curHover.artboardEl.dataset.artboardId ?? null
+        const usePair =
+          hoverAbId === spec.artboardId && hoverId !== spec.id ? nextBox : null
+        setHoveredGuides(computeDistanceGuides(curHover.el, curHover.artboardEl, z, usePair, isRoot))
+      }
     },
-    [zoom],
+    [activeZoom],
   )
 
   const selectById = useCallback(
@@ -192,24 +235,39 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
   )
 
   const clearSelection = useCallback(() => {
+    selectedRef.current = { id: null, artboardId: null, box: null, isRoot: false }
     setSelectedId(null)
     setSelectedArtboardId(null)
     setSelectedSpec(null)
     setSelectedBox(null)
-  }, [])
+    const curHover = hoveredTargetRef.current
+    if (curHover) {
+      setHoveredGuides(computeDistanceGuides(curHover.el, curHover.artboardEl, activeZoom, null, false))
+    }
+  }, [activeZoom])
 
   const hoverNodeEl = useCallback(
     (el: HTMLElement | null, artboardEl: HTMLElement | null) => {
       if (!el || !artboardEl) {
+        hoveredTargetRef.current = null
         setHoveredId(null)
         setHoveredArtboardId(null)
         setHoveredBox(null)
+        setHoveredGuides([])
         return
       }
-      const id = el.dataset.inspectId ?? null
+      if (
+        hoveredTargetRef.current?.el === el &&
+        hoveredTargetRef.current?.artboardEl === artboardEl
+      ) {
+        return
+      }
       const abId = artboardEl.dataset.artboardId ?? null
-      if (!id || !abId) return
-      const spec = extractNodeSpec(el, artboardEl, zoom)
+      if (!abId) return
+      const spec = extractNodeSpec(el, artboardEl, activeZoom)
+      const id =
+        el.dataset.inspectId ?? `__auto_${el.tagName}_${spec.xDp}_${spec.yDp}`
+      hoveredTargetRef.current = { el, artboardEl }
       setHoveredId(id)
       setHoveredArtboardId(abId)
       setHoveredBox({
@@ -220,8 +278,12 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
         padding: spec.padding,
         label: `${spec.name} · ${spec.widthDp} × ${spec.heightDp} dp`,
       })
+      const sel = selectedRef.current
+      const usePair =
+        sel.box && sel.artboardId === abId && sel.id !== id ? sel.box : null
+      setHoveredGuides(computeDistanceGuides(el, artboardEl, activeZoom, usePair, sel.isRoot))
     },
-    [zoom],
+    [activeZoom],
   )
 
   const setViewportContainerRef = useCallback((el: HTMLElement | null) => {
@@ -314,11 +376,71 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
     setPan({ x: Math.round(nextPanX), y: Math.round(nextPanY) })
   }, [])
 
+  const openDedicatedScreen = useCallback(
+    (artboardId: string) => {
+      const wasDedicated = focusedArtboardId !== null
+      hoveredTargetRef.current = null
+      setHoveredId(null)
+      setHoveredArtboardId(null)
+      setHoveredBox(null)
+      setHoveredGuides([])
+      selectedRef.current = { id: null, artboardId: null, box: null, isRoot: false }
+      setSelectedId(null)
+      setSelectedArtboardId(artboardId)
+      setSelectedSpec(null)
+      setSelectedBox(null)
+      setFocusedArtboardId(artboardId)
+
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.set('screen', artboardId)
+        if (wasDedicated) {
+          window.history.replaceState({ screen: artboardId }, '', url.toString())
+        } else {
+          window.history.pushState({ screen: artboardId }, '', url.toString())
+        }
+      } catch {
+        // Ignore URL errors in non-standard contexts
+      }
+    },
+    [focusedArtboardId],
+  )
+
+  const closeDedicatedScreen = useCallback(() => {
+    hoveredTargetRef.current = null
+    setHoveredId(null)
+    setHoveredArtboardId(null)
+    setHoveredBox(null)
+    setHoveredGuides([])
+    setFocusedArtboardId(null)
+
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('screen')
+      window.history.replaceState({}, '', url.toString())
+    } catch {
+      // Ignore URL errors
+    }
+  }, [])
+
+  useEffect(() => {
+    const onPopState = () => {
+      setFocusedArtboardId(getInitialScreenParam())
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   return (
     <InspectorContext.Provider
       value={{
         zoom,
         setZoom,
+        dedicatedZoom,
+        setDedicatedZoom,
+        focusedArtboardId,
+        openDedicatedScreen,
+        closeDedicatedScreen,
         pan,
         setPan,
         areaFilter,
@@ -330,6 +452,7 @@ export function InspectorProvider({ children }: { children: React.ReactNode }) {
         hoveredId,
         hoveredArtboardId,
         hoveredBox,
+        hoveredGuides,
         showLayoutBounds,
         setShowLayoutBounds,
         showPaddingGuides,

@@ -28,7 +28,7 @@ import {
   StatusBar,
   inspectAttrs,
 } from '../components/MobilePrimitives'
-import { DoubleCheckIcon, ThreadlyLogoMark } from '../components/ThreadlyIcons'
+import { DoubleCheckIcon } from '../components/ThreadlyIcons'
 import { LIGHT_PALETTE } from '../tokens'
 
 const p = LIGHT_PALETTE
@@ -388,10 +388,7 @@ function UnifiedSendPickerShell({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {isExternalIntent ? (
-            <>
-              <X size={20} color={p.textPrimary} />
-              <ThreadlyLogoMark size={24} color={p.brandPrimary} />
-            </>
+            <X size={20} color={p.textPrimary} />
           ) : (
             <ArrowLeft size={20} color={p.textPrimary} />
           )}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import {
+  ArrowLeft,
   Copy,
   Check,
   MousePointerClick,
@@ -371,8 +372,61 @@ function buildXmlSnippet(spec: ExtractedSpec): string {
 }
 
 export function InspectorPanel() {
-  const { selectedSpec, selectById, copyValue, copiedToast } = useInspector()
+  const {
+    selectedSpec,
+    selectById,
+    copyValue,
+    copiedToast,
+    focusedArtboardId,
+    closeDedicatedScreen,
+  } = useInspector()
   const [snippetMode, setSnippetMode] = useState<'xml' | 'compose'>('xml')
+
+  const dedicatedBar = focusedArtboardId ? (
+    <div
+      style={{
+        padding: '10px 14px',
+        borderBottom: '1px solid var(--studio-border)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        flexShrink: 0,
+      }}
+    >
+      <button
+        type="button"
+        onClick={closeDedicatedScreen}
+        title="Return to All Canvas (Esc)"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          height: 26,
+          padding: '0 9px',
+          borderRadius: 6,
+          border: '1px solid var(--studio-border)',
+          backgroundColor: 'var(--studio-panel-elevated)',
+          color: '#E4E4E7',
+          fontSize: 11.5,
+          fontWeight: 600,
+          cursor: 'pointer',
+        }}
+      >
+        <ArrowLeft size={12} />
+        All Canvas
+      </button>
+      <span
+        style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 10,
+          color: 'var(--studio-text-dim)',
+        }}
+      >
+        Esc to exit
+      </span>
+    </div>
+  ) : null
 
   if (!selectedSpec) {
     return (
@@ -384,35 +438,44 @@ export function InspectorPanel() {
           borderLeft: '1px solid var(--studio-border)',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 28,
-          textAlign: 'center',
-          gap: 12,
           flexShrink: 0,
         }}
       >
+        {dedicatedBar}
         <div
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            backgroundColor: 'var(--studio-accent-soft)',
+            flex: 1,
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#0D99FF',
+            padding: 28,
+            textAlign: 'center',
+            gap: 12,
           }}
         >
-          <MousePointerClick size={20} />
-        </div>
-        <div style={{ fontSize: 14, fontWeight: 600, color: '#F4F4F5' }}>
-          Tap any element to inspect
-        </div>
-        <div style={{ fontSize: 12, lineHeight: '18px', color: 'var(--studio-text-muted)' }}>
-          Click any text, bubble, background surface, button, or icon on a phone screen to view
-          exact <strong>dp</strong>, <strong>sp</strong>, color hex/ARGB, opacity, and font styles
-          for 1:1 mobile replication.
+          <div
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: 'var(--studio-accent-soft)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#0D99FF',
+            }}
+          >
+            <MousePointerClick size={20} />
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#F4F4F5' }}>
+            Tap any element to inspect
+          </div>
+          <div style={{ fontSize: 12, lineHeight: '18px', color: 'var(--studio-text-muted)' }}>
+            Click any text, bubble, background surface, button, or icon on a phone screen to view
+            exact <strong>dp</strong>, <strong>sp</strong>, color hex/ARGB, opacity, and font styles
+            for 1:1 mobile replication.
+          </div>
         </div>
       </aside>
     )
@@ -434,6 +497,7 @@ export function InspectorPanel() {
         position: 'relative',
       }}
     >
+      {dedicatedBar}
       {/* Copy Toast */}
       {copiedToast && (
         <div

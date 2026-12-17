@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">Threadly Messenger</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="create_account">Create account</string>
+    <string name="sample_email">alex@gmail.com</string>
+    <string name="email_validator_login_page_title">Email Sign-in OTP</string>
+    <string name="back_btn">back_btn</string>
+    <string name="enter_sign_in_code">Enter sign-in code</string>
+    <string name="we_sent_a_6_digit_login_code_to">We sent a 6-digit login code to</string>
+    <string name="sample_timer">in 00:34</string>
+    <string name="already_have_an_account">Already have an account?</string>
+    <string name="sign_in">Sign in</string>
+    <string name="verify_sign_in"><![CDATA[Verify & Sign in]]></string>
+    <string name="verify_your_email">Verify your email</string>
+    <string name="enter_the_6_digit_verification_code_we_sent_to">Enter the 6-digit verification code we sent to</string>
+    <string name="verify_continue"><![CDATA[Verify & Continue]]></string>
+    <string name="claim_your_user_id">Claim your User ID</string>
+    <string name="your_unique_threadly_id_lets_anyone_find_and_message_you_without_your_phone_number">Your unique Threadly ID lets anyone find and message you without your phone number</string>
+    <string name="sample_name">eg. Alex</string>
 </resources>

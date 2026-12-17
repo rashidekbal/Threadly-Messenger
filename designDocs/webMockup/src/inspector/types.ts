@@ -113,6 +113,19 @@ export interface ExtractedSpec {
   breadcrumbs: BreadcrumbItem[]
 }
 
+export interface DistanceGuide {
+  orientation: 'horizontal' | 'vertical'
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  label: string
+  extX1?: number
+  extY1?: number
+  extX2?: number
+  extY2?: number
+}
+
 export interface LayerNode {
   id: string
   name: string

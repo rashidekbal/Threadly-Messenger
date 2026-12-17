@@ -6,6 +6,7 @@ import {
   Component,
   LayoutGrid,
   Maximize,
+  Maximize2,
   Minus,
   Moon,
   Palette,
@@ -19,6 +20,7 @@ import { ThreadlyLogoMark } from './design/components/ThreadlyIcons'
 import { SCREEN_FLOWS } from './design/registry'
 import { CanvasViewport } from './inspector/CanvasViewport'
 import { ColorStudioPanel } from './inspector/ColorStudioPanel'
+import { DedicatedScreenView } from './inspector/DedicatedScreenView'
 import {
   InspectorProvider,
   useInspector,
@@ -31,6 +33,8 @@ function StudioShell() {
   const {
     zoom,
     setZoom,
+    focusedArtboardId,
+    openDedicatedScreen,
     areaFilter,
     setAreaFilter,
     selectedArtboardId,
@@ -51,7 +55,6 @@ function StudioShell() {
   } = useInspector()
 
   const ribbonRef = useRef<HTMLElement | null>(null)
-
   const zoomPct = Math.round(zoom * 100)
 
   const visibleSections = useMemo(() => {
@@ -69,6 +72,23 @@ function StudioShell() {
         resetView()
       }
     }, 30)
+  }
+
+  if (focusedArtboardId) {
+    return (
+      <div
+        style={{
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          overflow: 'hidden',
+          backgroundColor: 'var(--studio-bg)',
+        }}
+      >
+        <DedicatedScreenView artboardId={focusedArtboardId} />
+        <InspectorPanel />
+      </div>
+    )
   }
 
   return (
@@ -427,6 +447,32 @@ function StudioShell() {
           >
             <Maximize size={12} />
             Fit
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const targetId = selectedArtboardId ?? visibleSections[0]?.artboards[0]?.id
+              if (targetId) openDedicatedScreen(targetId)
+            }}
+            title="Open selected screen on a dedicated page with Inspector on the right"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              height: 28,
+              padding: '0 9px',
+              borderRadius: 6,
+              border: '1px solid rgba(13, 153, 255, 0.4)',
+              backgroundColor: 'rgba(13, 153, 255, 0.14)',
+              color: '#93C5FD',
+              fontSize: 11.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Maximize2 size={12} />
+            Open Page
           </button>
         </div>
       </header>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/auth_navigation"
+    app:startDestination="@id/registration_main_fragment">
+<!--    login internal flow -->
+    <fragment android:id="@+id/login_main_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.login.LoginMainFragment"
+
+        >
+        <action android:id="@+id/action_login_main_to_validation_action"
+            app:destination="@id/login_validation_fragment" />
+        <action android:id="@+id/action_login_main_to_registration_main"
+            app:destination="@id/registration_main_fragment"
+            />
+    </fragment>
+    <fragment android:id="@+id/login_validation_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.login.LoginValidatorFragment"/>
+
+
+<!--    registration navigation flow-->
+    <fragment android:id="@+id/registration_main_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.RegistrationMainFragment"
+        >
+        <action android:id="@+id/action_registration_main_to_login_main"
+            app:destination="@id/login_main_fragment"/>
+        <action android:id="@+id/action_registration_main_to_registration_validation_main"
+            app:destination="@id/registration_validation_fragment" />
+    </fragment>
+    <fragment android:id="@+id/registration_validation_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.RegistrationValidationFragment">
+        <action android:id="@+id/action_registration_validation_to_userid_generation"
+            app:destination="@id/userid_generation_fragment"/>
+    </fragment>
+    <fragment android:id="@+id/userid_generation_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.UseridGenerationFragment"
+        >
+        <action android:id="@+id/action_userid_generation_to_profile_selector"
+            app:destination="@id/profile_selector_fragment"/>
+    </fragment>
+    <fragment android:id="@+id/profile_selector_fragment"
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.ProfileSelectorFragment"/>
+
+
+</navigation>

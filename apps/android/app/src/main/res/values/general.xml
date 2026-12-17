@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="btn_corner">@dimen/dp_16</dimen>
+    <dimen name="otp_field_active">@dimen/dp_3</dimen>
+</resources>

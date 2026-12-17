@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ScreenFlowSection } from '../inspector/types'
+import { SplashDarkScreen, SplashLightScreen } from './screens/SplashScreens'
 import {
   LoginDarkScreen,
   LoginDefaultScreen,
@@ -223,6 +224,35 @@ import {
 } from './screens/MyProfileEditScreens'
 
 export const SCREEN_FLOWS: ScreenFlowSection[] = [
+  {
+    id: 'flow-splash',
+    code: '00',
+    title: 'Splash Screen & Launch Branding',
+    subtitle: 'Cold-start app launch screen featuring centered Threadly logo and Red Coders Studio footer attribution (Light & Dark)',
+    area: 'screens',
+    artboards: [
+      {
+        id: 'splash-light',
+        screenName: 'Splash',
+        stateName: 'Launch (Light)',
+        theme: 'light',
+        widthDp: 390,
+        heightDp: 844,
+        description: 'Cold-start splash screen with centered vector logo, Threadly wordmark & Powered by Red Coders Studio',
+        render: () => React.createElement(SplashLightScreen),
+      },
+      {
+        id: 'splash-dark',
+        screenName: 'Splash',
+        stateName: 'Launch (Dark)',
+        theme: 'dark',
+        widthDp: 390,
+        heightDp: 844,
+        description: 'Dark theme cold-start splash screen with glowing brand halo & Powered by Red Coders Studio footer',
+        render: () => React.createElement(SplashDarkScreen),
+      },
+    ],
+  },
   {
     id: 'flow-inbox',
     code: '01',

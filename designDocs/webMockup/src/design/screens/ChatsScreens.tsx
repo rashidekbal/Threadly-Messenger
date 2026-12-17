@@ -20,7 +20,6 @@ import {
 import {
   DoubleCheckIcon,
   EmptyInboxIllustration,
-  ThreadlyLogoMark,
 } from '../components/ThreadlyIcons'
 import { LIGHT_PALETTE, TYPE_SCALE } from '../tokens'
 
@@ -145,26 +144,12 @@ export function ChatsDefaultScreen() {
         <div
           {...inspectAttrs({
             id: `${abId}-brand-lockup`,
-            name: 'Brand Lockup',
+            name: 'Brand Wordmark',
             role: 'row',
             sizeHint: 'wrapContent × 30 dp',
           })}
-          style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+          style={{ display: 'flex', alignItems: 'center' }}
         >
-          <div
-            {...inspectAttrs({
-              id: `${abId}-logo-mark`,
-              name: 'Threadly Logo Mark',
-              role: 'icon',
-              bgToken: p.brandPrimaryToken,
-              sizeHint: '28 × 28 dp',
-            })}
-            data-icon-name="ThreadlyLogoMark"
-            data-icon-stroke="1.9"
-            style={{ display: 'inline-flex' }}
-          >
-            <ThreadlyLogoMark size={28} color={p.brandPrimary} />
-          </div>
           <SpecText
             id={`${abId}-brand-title`}
             name="App Title"
@@ -981,8 +966,7 @@ export function ChatsEmptyStateScreen() {
           flexShrink: 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ThreadlyLogoMark size={28} color={p.brandPrimary} />
+        <div style={{ display: 'flex', alignItems: 'center' }}>
           <SpecText
             id={`${abId}-brand-title`}
             name="App Title"
