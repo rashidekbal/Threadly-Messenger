@@ -18,4 +18,8 @@
     <string name="claim_your_user_id">Claim your User ID</string>
     <string name="your_unique_threadly_id_lets_anyone_find_and_message_you_without_your_phone_number">Your unique Threadly ID lets anyone find and message you without your phone number</string>
     <string name="sample_name">eg. Alex</string>
+    <string name="user_id_main_handle">User ID (Main Handle)</string>
+    <string name="sample_userId">Alex_223</string>
+    <string name="sample_usri">threadly.me/@Alex_223</string>
+    <string name="complete_setup_start_chatting"><![CDATA[Complete Setup & Start Chatting]]></string>
 </resources>

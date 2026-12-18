@@ -2,7 +2,7 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/auth_navigation"
-    app:startDestination="@id/registration_main_fragment">
+    app:startDestination="@id/login_main_fragment">
 <!--    login internal flow -->
     <fragment android:id="@+id/login_main_fragment"
         android:name="com.redcodersgroup.threadlymessenger.screens.auth.login.LoginMainFragment"
@@ -33,13 +33,8 @@
             app:destination="@id/userid_generation_fragment"/>
     </fragment>
     <fragment android:id="@+id/userid_generation_fragment"
-        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.UseridGenerationFragment"
-        >
-        <action android:id="@+id/action_userid_generation_to_profile_selector"
-            app:destination="@id/profile_selector_fragment"/>
-    </fragment>
-    <fragment android:id="@+id/profile_selector_fragment"
-        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.ProfileSelectorFragment"/>
+        android:name="com.redcodersgroup.threadlymessenger.screens.auth.registration.UseridGenerationFragment"/>
+
 
 
 </navigation>

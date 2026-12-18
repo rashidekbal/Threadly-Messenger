@@ -133,6 +133,111 @@
             android:textColor="@color/text_secondary_slate"
             android:layout_marginTop="@dimen/dp_6"
             />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="@dimen/dp_16"
+            app:contentPadding="@dimen/dp_12"
+            app:strokeColor="@color/border_input_normal"
+            android:layout_marginTop="@dimen/dp_16"
+            android:backgroundTint="@color/surface_Subtle_light"
+            >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="@dimen/dp_60"
+                        android:layout_height="@dimen/dp_60"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:strokeWidth="0dp"
+                        app:cardCornerRadius="@dimen/dp_100"
+                        android:backgroundTint="@color/text_thread_indigo"
+                        >
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:visibility="visible"
+                            >
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="AL"
+                                android:textColor="@color/complete_white"
+                                android:textFontWeight="900"
+                                android:textSize="@dimen/sp_20"
+                                />
+                        </LinearLayout>
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:src="@drawable/avatar"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone"
+                            />
+
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:backgroundTint="@color/complete_white"
+                        app:cardCornerRadius="@dimen/dp_50"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:strokeWidth="0dp"
+                        >
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:layout_width="@dimen/dp_20"
+                            android:layout_height="@dimen/dp_20"
+                            android:src="@drawable/ic_camera"
+                            android:padding="@dimen/dp_4"
+                        />
+                    </com.google.android.material.card.MaterialCardView>
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/dp_10"
+
+                    >
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Add profile photo"
+                        android:textColor="@color/text_primary_ink"
+                        android:textFontWeight="800"
+                        android:textSize="@dimen/sp_16"
+                        />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Optional, visibility decided by you"
+                        android:lineHeight="@dimen/sp_20"
+                        android:textFontWeight="600"
+                        android:textSize="@dimen/sp_15"
+                        android:textColor="@color/muted_slate"
+                        android:layout_marginTop="@dimen/dp_6"
+                        />
+
+
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -144,7 +249,7 @@
             android:layout_marginTop="@dimen/dp_24"
             />
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_email_input"
+            android:id="@+id/cv_uid_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:strokeWidth="1dp"
@@ -162,7 +267,7 @@
                 android:gravity="center_vertical"
                 >
                 <EditText
-                    android:id="@+id/input_name"
+                    android:id="@+id/input_uid"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/dp_55"
                     android:hint="@string/sample_name"
@@ -174,33 +279,258 @@
 
 
         </com.google.android.material.card.MaterialCardView>
-        <LinearLayout
-            android:id="@+id/email_validation_message"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="@dimen/dp_4"
-            android:layout_marginTop="@dimen/dp_5"
-            android:visibility="visible">
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="@dimen/dp_15"
-                android:layout_height="@dimen/dp_15"
-                android:src="@drawable/ic_info"
-                android:tint="@color/alert_red"
-                android:layout_marginEnd="@dimen/dp_5"
-                />
+            android:layout_marginTop="@dimen/dp_16">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Enter a valid emial address to receive an OTP code"
-                android:textColor="@color/alert_red"
-                android:textSize="@dimen/sp_13"
-                />
-        </LinearLayout>
+                android:text="@string/user_id_main_handle"
+                android:lineHeight="@dimen/sp_20"
+                android:textFontWeight="600"
+                android:textSize="@dimen/sp_15"
+                android:textColor="@color/text_primary_ink"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+            />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Unique accross Threadly"
+                android:textColor="@color/text_thread_indigo"
+                android:textFontWeight="600"
+                android:textSize="@dimen/sp_13"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_uid_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/border_input_normal"
+            app:cardCornerRadius="@dimen/dp_14"
+            android:layout_marginTop="@dimen/dp_6"
+            android:backgroundTint="@color/bg_primary"
+
+            >
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/dp_14"
+                android:gravity="center_vertical"
+                >
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/img_icon_at_input"
+                    android:layout_width="@dimen/dp_15"
+                    android:layout_height="@dimen/dp_15"
+                    android:src="@drawable/ic_at"
+                    app:tint="@color/text_thread_indigo"
+                    android:layout_marginEnd="@dimen/dp_8"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+                <EditText
+                    android:id="@+id/input_userid"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/dp_55"
+                    android:hint="@string/sample_userId"
+                    android:textSize="@dimen/sp_16"
+                    android:inputType="textEmailAddress"
+                    android:textColor="@color/text_primary_ink"
+                    android:background="@android:color/transparent"
+                    app:layout_constraintStart_toEndOf="@id/img_icon_at_input"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/cv_availability"
+                    android:layout_marginHorizontal="@dimen/dp_10"
+                    />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cv_availability"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:backgroundTint="@color/soft_green"
+                    app:strokeWidth="0dp"
+                    app:contentPadding="@dimen/dp_5"
+                    >
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/img_icon_availability"
+                            android:layout_width="@dimen/dp_15"
+                            android:layout_height="@dimen/dp_15"
+                            android:src="@drawable/ic_check_circle"
+                            app:tint="@color/online_green"
+
+                            />
+                        <TextView
+                            android:id="@+id/tv_id_availability"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Available"
+                            android:paddingHorizontal="@dimen/dp_9"
+                            android:textColor="@color/online_green"
+                            android:textFontWeight="900"
+                            android:textSize="@dimen/sp_13"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="@dimen/dp_16"
+            app:contentPadding="@dimen/dp_12"
+            app:strokeColor="@color/border_input_normal"
+            android:layout_marginTop="@dimen/dp_16"
+            android:backgroundTint="@color/surface_Subtle_light"
+            >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+
+                >
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/border_bottom_hairline"
+                    android:paddingBottom="@dimen/dp_8"
+                    >
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Shareable Link"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:textColor="@color/text_primary_ink"
+                        android:textFontWeight="600"
+                        />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sample_usri"
+                        android:textColor="@color/text_thread_indigo"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:textFontWeight="600"
+                        />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/dp_8"
+                    >
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="@dimen/dp_12"
+                        android:layout_height="@dimen/dp_12"
+                        android:src="@drawable/ic_check"
+                        android:tint="@color/online_green"
+                        android:layout_marginEnd="@dimen/dp_8"
+                        />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3-24 characters (a-z, 0-9, period, underscore)"
+                        android:textColor="@color/text_secondary_slate"
+                        android:textFontWeight="400"
+                        android:textSize="@dimen/sp_13"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="@dimen/dp_8"
+                    >
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="@dimen/dp_12"
+                        android:layout_height="@dimen/dp_12"
+                        android:src="@drawable/ic_check"
+                        android:tint="@color/online_green"
+                        android:layout_marginEnd="@dimen/dp_8"
+                        />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Verified email linked, Ready for direct DM"
+                        android:textColor="@color/text_secondary_slate"
+                        android:textFontWeight="400"
+                        android:textSize="@dimen/sp_13"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
 
     </LinearLayout>
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/btn_email_login"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_55"
+        app:cardCornerRadius="@dimen/dp_16"
+        android:layout_marginTop="@dimen/dp_28"
+        android:backgroundTint="@color/text_thread_indigo"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="@dimen/dp_8"
+        >
+        <ProgressBar
+            android:id="@+id/pb_email_login_btn"
+            android:layout_width="@dimen/dp_40"
+            android:layout_height="@dimen/dp_40"
+            android:indeterminateTint="@color/complete_white"
+            android:layout_gravity="center"
+            android:visibility="gone"/>
+        <LinearLayout
+            android:id="@+id/btn_email_login_main_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:background="@color/text_thread_indigo"
+            android:gravity="center"
+            android:visibility="visible"
+            >
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/complete_setup_start_chatting"
+                android:textAllCaps="false"
+                android:textColor="@color/complete_white"
+                android:layout_marginEnd="@dimen/dp_4"
+                style="@style/regular_pill_btn_style"
+                />
+            <ImageView
+                android:layout_width="@dimen/dp_15"
+                android:layout_height="@dimen/dp_15"
+                android:src="@drawable/ic_arrow_right"
+                app:tint="@color/complete_white"/>
+
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
