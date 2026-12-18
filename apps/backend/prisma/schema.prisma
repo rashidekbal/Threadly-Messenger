@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+// auth provider enum
+
+enum AuthProvider{
+  DIRECT
+  GOOGLE
+  FACEBOOK
+}
+// registration state enum
+
+enum RegistrationState{
+  PENDING
+  COMPLETED
+}
+
+model user{
+  customerId String @id @db.VarChar(255)
+  userid String? @unique @db.VarChar(255)
+  username String? @db.VarChar(255)
+  profile String?
+  email String? @unique @db.VarChar(255)
+  profileVersion Int @default(1)
+  userIdVersion Int @default(1)
+  usernameVersion Int @default(1)
+  createdAt BigInt  
+  latitude Float?
+  longitude Float?
+  @@index([customerId,userid,username])
+  @@unique([customerId, userid, email])
+  auths auth[]
+}
+
+model auth {
+  aid Int @id @default(autoincrement())
+  customerId String @unique @db.VarChar(255)
+  userid String? @unique @db.VarChar(255)
+  email String? @unique @db.VarChar(255)
+  googleClientId String? @unique @db.VarChar(255)
+  facebookClientId String? @unique @db.VarChar(255)
+  authProvider AuthProvider @default(DIRECT)
+  registrationState RegistrationState @default(PENDING)
+  registrationCompletionDate BigInt?
+  customer user? @relation(fields:[customerId,userid,email],references: [customerId,userid,email])
+}
+
+
