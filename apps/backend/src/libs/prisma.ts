@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import { PrismaClient } from "../../generated/prisma/client.ts"
+import { PrismaClient } from "../../generated/prisma/client.ts";
 
 const adapter = new PrismaMariaDb({
   host: process.env.DATABASE_HOST,
@@ -13,5 +13,4 @@ const adapter = new PrismaMariaDb({
 
 const prisma = new PrismaClient({ adapter });
 
-
-export { prisma };   
+export { prisma };

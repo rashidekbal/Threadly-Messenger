@@ -34,7 +34,7 @@ model user{
   profileVersion Int @default(1)
   userIdVersion Int @default(1)
   usernameVersion Int @default(1)
-  createdAt BigInt  
+  createdAt String  
   latitude Float?
   longitude Float?
   @@index([customerId,userid,username])
@@ -51,7 +51,7 @@ model auth {
   facebookClientId String? @unique @db.VarChar(255)
   authProvider AuthProvider @default(DIRECT)
   registrationState RegistrationState @default(PENDING)
-  registrationCompletionDate BigInt?
+  registrationCompletionDate String?
   customer user? @relation(fields:[customerId,userid,email],references: [customerId,userid,email])
 }
 

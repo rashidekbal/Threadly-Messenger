@@ -1,0 +1,3 @@
+const REDIS_OTP_SESSION_TIME_MS = 60 * 5;
+
+export { REDIS_OTP_SESSION_TIME_MS };
