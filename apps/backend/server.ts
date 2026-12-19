@@ -13,6 +13,7 @@ server.listen(PORT, async () => {
   console.log(`server running on port ${PORT}`);
   console.log(`dev http server http://localhost:${PORT}`);
   console.log(`dev ws server ws://localhost:${PORT}`);
+  console.log(`swagger docs http://localhost:${PORT}/api-docs`);
   await redisClient.connect();
   console.log("redis connected");
   redisClient.on("error", (err) => {

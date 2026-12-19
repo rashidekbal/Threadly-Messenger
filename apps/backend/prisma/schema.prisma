@@ -1,7 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Threadly Messenger — Full MySQL Database Schema (Prisma 7)
+// All epoch-ms timestamps use String to match existing migrations and avoid JSON BigInt issues.
 
 generator client {
   provider = "prisma-client"
@@ -11,49 +9,953 @@ generator client {
 datasource db {
   provider = "mysql"
 }
-// auth provider enum
 
-enum AuthProvider{
+// =========================================================================
+// ENUMS
+// =========================================================================
+
+enum AuthProvider {
   DIRECT
   GOOGLE
   FACEBOOK
 }
-// registration state enum
 
-enum RegistrationState{
+enum RegistrationState {
   PENDING
   COMPLETED
 }
 
-model user{
-  customerId String @id @db.VarChar(255)
-  userid String? @unique @db.VarChar(255)
-  username String? @db.VarChar(255)
-  profile String?
-  email String? @unique @db.VarChar(255)
-  profileVersion Int @default(1)
-  userIdVersion Int @default(1)
-  usernameVersion Int @default(1)
-  createdAt String  
-  latitude Float?
-  longitude Float?
-  @@index([customerId,userid,username])
-  @@unique([customerId, userid, email])
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WEB
+  DESKTOP
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  IGNORED
+}
+
+enum MessageGroupType {
+  DIRECT
+  GROUP
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  IMAGE_BATCH
+  VIDEO
+  AUDIO
+  DOCUMENT
+  CONTACT
+  LOCATION
+  POLL
+  SYSTEM
+}
+
+enum DeliveryState {
+  SENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum LiveLocationDuration {
+  MIN_15
+  HOUR_1
+  HOUR_8
+}
+
+enum GroupRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum GroupMemberStatus {
+  ACTIVE
+  PENDING_APPROVAL
+  LEFT
+}
+
+enum GroupJoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ScheduledMessageStatus {
+  PENDING
+  SENT
+  CANCELLED
+}
+
+enum CallType {
+  DIRECT
+  GROUP
+}
+
+enum CallMode {
+  AUDIO
+  VIDEO
+}
+
+enum CallParticipantState {
+  ANSWERED
+  MISSED
+  DECLINED
+  CANCELLED
+}
+
+enum StoryMediaType {
+  PHOTO
+  VIDEO
+  TEXT
+}
+
+enum VisibilityAudience {
+  PUBLIC
+  CONNECTIONS
+  CLOSE_FRIENDS
+  SELECTED
+  EXCEPT
+}
+
+enum LastSeenVisibility {
+  EVERYONE
+  CONNECTIONS
+  SELECTED
+  NOBODY
+}
+
+enum OnlineVisibility {
+  EVERYONE
+  SAME_AS_LAST_SEEN
+}
+
+enum DiscoverVisibility {
+  NOBODY
+  SECOND_DEGREE
+  THIRD_DEGREE
+  BOTH
+}
+
+enum MessagePrivacy {
+  CONNECTIONS
+  ANYONE
+}
+
+enum StoryReplyPrivacy {
+  EVERYONE
+  CONNECTIONS
+  NO_ONE
+}
+
+enum GroupAddPrivacy {
+  ANYONE
+  CONNECTIONS
+}
+
+enum GroupJoinApprovalMode {
+  AUTO_APPROVE
+  REQUIRES_APPROVAL
+}
+
+enum AppLockTimeout {
+  IMMEDIATE
+  AFTER_1M
+  AFTER_30M
+}
+
+enum PrivacyOverrideScope {
+  PROFILE_PHOTO
+  ABOUT
+  LAST_SEEN
+  STORY
+}
+
+enum PrivacyOverrideRule {
+  INCLUDE
+  EXCLUDE
+  CLOSE_FRIEND
+}
+
+enum StoryOverrideRule {
+  INCLUDE
+  EXCLUDE
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
+enum ThemeMode {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum AudioDspPreset {
+  ADAPTIVE
+  VOICE_CLARITY
+  STUDIO_HD
+  LOW_DATA
+}
+
+enum NoiseSuppressionLevel {
+  OFF
+  STANDARD
+  STRONG_AI
+}
+
+enum FontSize {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+// =========================================================================
+// 1. AUTH, IDENTITY, SESSIONS, SECURITY & PRIVACY
+// =========================================================================
+
+model user {
+  customerId      String   @id @db.VarChar(255)
+  userid          String?  @unique @db.VarChar(255)
+  username        String?  @db.VarChar(255)
+  profile         String?  @db.Text
+  email           String?  @unique @db.VarChar(255)
+  bio             String?  @db.Text
+  qrToken         String?  @unique @db.VarChar(255)
+  profileVersion  Int      @default(1)
+  userIdVersion   Int      @default(1)
+  usernameVersion Int      @default(1)
+  createdAt       String
+  lastSeenAt      String?
+  latitude        Float?
+  longitude       Float?
+
+  // Existing auth relation
   auths auth[]
+
+  // Sessions, security & privacy
+  sessions                 UserSession[]
+  passkeys                 Passkey[]
+  identityKeys             UserIdentityKey[]
+  privacySettings          PrivacySetting?
+  privacyOverridesOwned    PrivacyAudienceOverride[] @relation("PrivacyOverrideOwner")
+  privacyOverridesTargeted PrivacyAudienceOverride[] @relation("PrivacyOverrideTarget")
+  blocksInitiated          BlockedUser[]             @relation("Blocker")
+  blocksReceived           BlockedUser[]             @relation("Blocked")
+  reportsFiled             Report[]                  @relation("Reporter")
+  reportsReceived          Report[]                  @relation("ReportedUser")
+
+  // Social graph
+  connectionsSent     Connection[] @relation("ConnectionRequester")
+  connectionsReceived Connection[] @relation("ConnectionTarget")
+
+  // Messaging & groups
+  directChatsAsUserOne MessageGroup[]       @relation("DirectChatUserOne")
+  directChatsAsUserTwo MessageGroup[]       @relation("DirectChatUserTwo")
+  messagesSent         MessageMetadata[]    @relation("MessageSender")
+  messagesReceived     MessageMetadata[]    @relation("MessageReceiver")
+  contactShares        ContactMessage[]     @relation("SharedContactUser")
+  pollVotes            PollVote[]
+  messageReactions     MessageReaction[]
+  messageReceipts      MessageReceipt[]
+  pinnedMessages       PinnedMessage[]      @relation("PinnedByUser")
+  starredMessages      StarredMessage[]
+  scheduledMessages    ScheduledMessage[]
+  groupsCreated        Group[]              @relation("GroupCreator")
+  groupMemberships     GroupParticipant[]
+  groupInvitesCreated  GroupInviteLink[]    @relation("InviteCreator")
+  groupJoinRequests    GroupJoinRequest[]   @relation("JoinRequester")
+  groupJoinInvites     GroupJoinRequest[]   @relation("JoinInviter")
+
+  // Stories
+  stories                Story[]
+  storyViews             StoryViewer[]
+  storyReplies           StoryReply[]
+  storyAudienceOverrides StoryAudienceOverride[]
+
+  // Calls & preferences
+  callsInitiated      CallHistory[]        @relation("CallCaller")
+  callParticipations  CallParticipant[]
+  userPreferences     UserPreference?
+  userChatPreferences UserChatPreference[]
+
+  @@unique([customerId, userid, email])
+  @@index([customerId, userid, username])
+  @@index([latitude, longitude])
 }
 
 model auth {
-  aid Int @id @default(autoincrement())
-  customerId String @unique @db.VarChar(255)
-  userid String? @unique @db.VarChar(255)
-  email String? @unique @db.VarChar(255)
-  googleClientId String? @unique @db.VarChar(255)
-  facebookClientId String? @unique @db.VarChar(255)
-  authProvider AuthProvider @default(DIRECT)
-  registrationState RegistrationState @default(PENDING)
+  aid                        Int               @id @default(autoincrement())
+  customerId                 String            @unique @db.VarChar(255)
+  userid                     String?           @unique @db.VarChar(255)
+  email                      String?           @unique @db.VarChar(255)
+  googleClientId             String?           @unique @db.VarChar(255)
+  facebookClientId           String?           @unique @db.VarChar(255)
+  authProvider               AuthProvider      @default(DIRECT)
+  registrationState          RegistrationState @default(PENDING)
   registrationCompletionDate String?
-  sessionId String? @db.VarChar(255)
-  customer user? @relation(fields:[customerId,userid,email],references: [customerId,userid,email])
+  sessionId                  String?           @db.VarChar(255)
+  twoFaEnabled               Boolean           @default(false)
+  twoFaPinHash               String?           @db.VarChar(255)
+  recoveryEmail              String?           @db.VarChar(255)
+  lastLoginAt                String?
+  customer                   user?             @relation(fields: [customerId, userid, email], references: [customerId, userid, email])
 }
 
+model UserSession {
+  sessionId      String         @id @db.VarChar(255)
+  customerId     String         @db.VarChar(255)
+  deviceName     String?        @db.VarChar(255)
+  platform       DevicePlatform @default(ANDROID)
+  approxLocation String?        @db.VarChar(255)
+  fcmToken       String?        @db.Text
+  isPrimary      Boolean        @default(false)
+  isActive       Boolean        @default(true)
+  lastActiveAt   String
+  createdAt      String
+  revokedAt      String?
+  customer       user           @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
 
+  @@index([customerId, isActive])
+}
+
+model Passkey {
+  passkeyId    String  @id @db.VarChar(255)
+  customerId   String  @db.VarChar(255)
+  credentialId String  @db.Text
+  publicKey    String  @db.Text
+  deviceLabel  String? @db.VarChar(255)
+  createdAt    String
+  lastUsedAt   String?
+  customer     user    @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model UserIdentityKey {
+  keyId             String @id @db.VarChar(255)
+  customerId        String @db.VarChar(255)
+  identityPublicKey String @db.Text
+  safetyFingerprint String @db.VarChar(60)
+  keyVersion        Int    @default(1)
+  updatedAt         String
+  customer          user   @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model PrivacySetting {
+  customerId               String                @id @db.VarChar(255)
+  lastSeenVisibility       LastSeenVisibility    @default(CONNECTIONS)
+  onlineVisibility         OnlineVisibility      @default(SAME_AS_LAST_SEEN)
+  profilePhotoVisibility   VisibilityAudience    @default(CONNECTIONS)
+  aboutVisibility          VisibilityAudience    @default(CONNECTIONS)
+  readReceiptsEnabled      Boolean               @default(true)
+  discoverVisibility       DiscoverVisibility    @default(BOTH)
+  allowExactUserIdLookup   Boolean               @default(true)
+  allowNearbyDiscovery     Boolean               @default(false)
+  showMutualConnections    Boolean               @default(true)
+  messagePrivacy           MessagePrivacy        @default(CONNECTIONS)
+  storyReplyPrivacy        StoryReplyPrivacy     @default(CONNECTIONS)
+  showConnectOnPublicStory Boolean               @default(true)
+  groupAddPrivacy          GroupAddPrivacy       @default(CONNECTIONS)
+  groupJoinApprovalMode    GroupJoinApprovalMode @default(REQUIRES_APPROVAL)
+  silenceUnknownCallers    Boolean               @default(false)
+  securityAlertsEnabled    Boolean               @default(true)
+  defaultDisappearingSec   Int                   @default(0)
+  appLockEnabled           Boolean               @default(false)
+  appLockTimeout           AppLockTimeout        @default(IMMEDIATE)
+  chatLockSecretCodeHash   String?               @db.VarChar(255)
+  customer                 user                  @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+}
+
+model PrivacyAudienceOverride {
+  overrideId String               @id @db.VarChar(255)
+  ownerId    String               @db.VarChar(255)
+  targetId   String               @db.VarChar(255)
+  scope      PrivacyOverrideScope
+  ruleType   PrivacyOverrideRule
+  owner      user                 @relation("PrivacyOverrideOwner", fields: [ownerId], references: [customerId], onDelete: Cascade)
+  target     user                 @relation("PrivacyOverrideTarget", fields: [targetId], references: [customerId], onDelete: Cascade)
+
+  @@unique([ownerId, targetId, scope])
+  @@index([targetId])
+}
+
+model BlockedUser {
+  blockId   String @id @db.VarChar(255)
+  blockerId String @db.VarChar(255)
+  blockedId String @db.VarChar(255)
+  createdAt String
+  blocker   user   @relation("Blocker", fields: [blockerId], references: [customerId], onDelete: Cascade)
+  blocked   user   @relation("Blocked", fields: [blockedId], references: [customerId], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Report {
+  reportId       String           @id @db.VarChar(255)
+  reporterId     String           @db.VarChar(255)
+  reportedUserId String           @db.VarChar(255)
+  messageId      String?          @db.VarChar(255)
+  reason         String           @db.VarChar(255)
+  details        String?          @db.Text
+  status         ReportStatus     @default(OPEN)
+  createdAt      String
+  reporter       user             @relation("Reporter", fields: [reporterId], references: [customerId], onDelete: Cascade)
+  reportedUser   user             @relation("ReportedUser", fields: [reportedUserId], references: [customerId], onDelete: Cascade)
+  message        MessageMetadata? @relation(fields: [messageId], references: [messageId], onDelete: SetNull)
+
+  @@index([reportedUserId, status])
+  @@index([reporterId])
+}
+
+// =========================================================================
+// 2. SOCIAL GRAPH & CONNECTIONS
+// =========================================================================
+
+model Connection {
+  connectionId  String           @id @db.VarChar(255)
+  connectorId   String           @db.VarChar(255)
+  targetId      String           @db.VarChar(255)
+  status        ConnectionStatus @default(PENDING)
+  introNote     String?          @db.Text
+  isCloseFriend Boolean          @default(false)
+  createdAt     String
+  updatedAt     String
+  connector     user             @relation("ConnectionRequester", fields: [connectorId], references: [customerId], onDelete: Cascade)
+  target        user             @relation("ConnectionTarget", fields: [targetId], references: [customerId], onDelete: Cascade)
+
+  @@unique([connectorId, targetId])
+  @@index([targetId, status])
+  @@index([connectorId, status])
+}
+
+// =========================================================================
+// 3. GROUPS, MESSAGING & RICH ATTACHMENTS
+// =========================================================================
+
+model Group {
+  groupId              String             @id @db.VarChar(255)
+  creatorId            String             @db.VarChar(255)
+  groupName            String             @db.VarChar(255)
+  description          String?            @db.Text
+  profile              String?            @db.Text
+  approveNewMembers    Boolean            @default(false)
+  disappearingTimerSec Int                @default(0)
+  createdAt            String
+  creator              user               @relation("GroupCreator", fields: [creatorId], references: [customerId])
+  participants         GroupParticipant[]
+  inviteLinks          GroupInviteLink[]
+  joinRequests         GroupJoinRequest[]
+  messageGroup         MessageGroup?
+  calls                CallHistory[]
+
+  @@index([creatorId])
+}
+
+model GroupParticipant {
+  groupId    String            @db.VarChar(255)
+  customerId String            @db.VarChar(255)
+  role       GroupRole         @default(MEMBER)
+  status     GroupMemberStatus @default(ACTIVE)
+  isMuted    Boolean           @default(false)
+  joinedAt   String
+  group      Group             @relation(fields: [groupId], references: [groupId], onDelete: Cascade)
+  customer   user              @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@id([groupId, customerId])
+  @@index([customerId, status])
+}
+
+model GroupInviteLink {
+  inviteId  String  @id @db.VarChar(255)
+  groupId   String  @db.VarChar(255)
+  createdBy String  @db.VarChar(255)
+  code      String  @unique @db.VarChar(128)
+  expiresAt String?
+  isRevoked Boolean @default(false)
+  createdAt String
+  group     Group   @relation(fields: [groupId], references: [groupId], onDelete: Cascade)
+  creator   user    @relation("InviteCreator", fields: [createdBy], references: [customerId], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+model GroupJoinRequest {
+  requestId  String                 @id @db.VarChar(255)
+  groupId    String                 @db.VarChar(255)
+  customerId String                 @db.VarChar(255)
+  invitedBy  String?                @db.VarChar(255)
+  status     GroupJoinRequestStatus @default(PENDING)
+  createdAt  String
+  resolvedAt String?
+  group      Group                  @relation(fields: [groupId], references: [groupId], onDelete: Cascade)
+  customer   user                   @relation("JoinRequester", fields: [customerId], references: [customerId], onDelete: Cascade)
+  inviter    user?                  @relation("JoinInviter", fields: [invitedBy], references: [customerId], onDelete: SetNull)
+
+  @@unique([groupId, customerId])
+  @@index([groupId, status])
+}
+
+model MessageGroup {
+  messageGroupId       String               @id @db.VarChar(255)
+  type                 MessageGroupType
+  // For DIRECT chats, store sorted pair (userOneId < userTwoId) to guarantee uniqueness.
+  userOneId            String?              @db.VarChar(255)
+  userTwoId            String?              @db.VarChar(255)
+  groupId              String?              @unique @db.VarChar(255)
+  disappearingTimerSec Int                  @default(0)
+  createdAt            String
+  lastUpdatedAt        String
+  userOne              user?                @relation("DirectChatUserOne", fields: [userOneId], references: [customerId], onDelete: Cascade)
+  userTwo              user?                @relation("DirectChatUserTwo", fields: [userTwoId], references: [customerId], onDelete: Cascade)
+  group                Group?               @relation(fields: [groupId], references: [groupId], onDelete: Cascade)
+  messages             MessageMetadata[]
+  pinnedMessages       PinnedMessage[]
+  scheduledMessages    ScheduledMessage[]
+  chatPreferences      UserChatPreference[]
+
+  @@unique([userOneId, userTwoId])
+  @@index([lastUpdatedAt])
+}
+
+model MessageMetadata {
+  messageId          String            @id @db.VarChar(255)
+  messageGroupId     String            @db.VarChar(255)
+  replyToId          String?           @db.VarChar(255)
+  senderId           String            @db.VarChar(255)
+  receiverId         String?           @db.VarChar(255)
+  type               MessageType
+  forwardCount       Int               @default(0)
+  revisions          Int               @default(0)
+  deliveryState      DeliveryState     @default(SENDING)
+  isViewOnce         Boolean           @default(false)
+  isOpened           Boolean           @default(false)
+  isEdited           Boolean           @default(false)
+  deletedForSender   Boolean           @default(false)
+  deletedForReceiver Boolean           @default(false)
+  deletedForEveryone Boolean           @default(false)
+  createdAt          String
+  editedAt           String?
+  expiresAt          String?
+  messageGroup       MessageGroup      @relation(fields: [messageGroupId], references: [messageGroupId], onDelete: Cascade)
+  replyTo            MessageMetadata?  @relation("MessageReply", fields: [replyToId], references: [messageId], onDelete: SetNull)
+  replies            MessageMetadata[] @relation("MessageReply")
+  sender             user              @relation("MessageSender", fields: [senderId], references: [customerId], onDelete: Cascade)
+  receiver           user?             @relation("MessageReceiver", fields: [receiverId], references: [customerId], onDelete: SetNull)
+
+  textMessage        TextMessage?
+  imageMessage       ImageMessage?
+  imageBatchMetadata ImageBatchMetadata?
+  videoMessage       VideoMessage?
+  audioMessage       AudioMessage?
+  documentMessage    DocumentMessage?
+  contactMessage     ContactMessage?
+  locationMessage    LocationMessage?
+  poll               Poll?
+
+  reactions       MessageReaction[]
+  receipts        MessageReceipt[]
+  revisionHistory MessageRevision[]
+  pins            PinnedMessage[]
+  stars           StarredMessage[]
+  reports         Report[]
+  storyReplies    StoryReply[]
+
+  @@index([messageGroupId, createdAt])
+  @@index([senderId])
+  @@index([expiresAt])
+}
+
+model TextMessage {
+  messageId String          @id @db.VarChar(255)
+  content   String          @db.Text
+  message   MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model ImageMessage {
+  messageId  String          @id @db.VarChar(255)
+  contentUrl String          @db.Text
+  caption    String?         @db.Text
+  format     String?         @db.VarChar(32)
+  dimension  String?         @db.VarChar(64)
+  sizeKb     Int?
+  isHd       Boolean         @default(false)
+  message    MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model ImageBatchMetadata {
+  batchId      String          @id @db.VarChar(255)
+  messageId    String          @unique @db.VarChar(255)
+  caption      String?         @db.Text
+  contentCount Int
+  message      MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  images       BatchImage[]
+}
+
+model BatchImage {
+  imageId    String             @id @db.VarChar(255)
+  batchId    String             @db.VarChar(255)
+  contentUrl String             @db.Text
+  format     String?            @db.VarChar(32)
+  dimension  String?            @db.VarChar(64)
+  sizeKb     Int?
+  isHd       Boolean            @default(false)
+  batch      ImageBatchMetadata @relation(fields: [batchId], references: [batchId], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model VideoMessage {
+  messageId    String          @id @db.VarChar(255)
+  contentUrl   String          @db.Text
+  thumbnailUrl String?         @db.Text
+  caption      String?         @db.Text
+  format       String?         @db.VarChar(32)
+  durationSec  Int?
+  dimension    String?         @db.VarChar(64)
+  sizeKb       Int?
+  isHd         Boolean         @default(false)
+  message      MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model AudioMessage {
+  messageId   String          @id @db.VarChar(255)
+  contentUrl  String          @db.Text
+  format      String?         @db.VarChar(32)
+  durationSec Int?
+  isVoice     Boolean         @default(false)
+  sizeKb      Int?
+  message     MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model DocumentMessage {
+  messageId  String          @id @db.VarChar(255)
+  contentUrl String          @db.Text
+  fileName   String?         @db.VarChar(255)
+  format     String?         @db.VarChar(32)
+  sizeKb     Int?
+  message    MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model ContactMessage {
+  messageId        String          @id @db.VarChar(255)
+  sharedCustomerId String?         @db.VarChar(255)
+  displayName      String          @db.VarChar(255)
+  userid           String?         @db.VarChar(255)
+  message          MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  sharedUser       user?           @relation("SharedContactUser", fields: [sharedCustomerId], references: [customerId], onDelete: SetNull)
+
+  @@index([sharedCustomerId])
+}
+
+model LocationMessage {
+  locationId   String                @id @db.VarChar(255)
+  messageId    String                @unique @db.VarChar(255)
+  latitude     Float
+  longitude    Float
+  label        String?               @db.VarChar(255)
+  isLive       Boolean               @default(false)
+  liveDuration LiveLocationDuration?
+  expiresAt    String?
+  updatedAt    String
+  message      MessageMetadata       @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+}
+
+model Poll {
+  pollId        String          @id @db.VarChar(255)
+  messageId     String          @unique @db.VarChar(255)
+  question      String          @db.Text
+  allowMultiple Boolean         @default(false)
+  closesAt      String?
+  createdAt     String
+  message       MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  options       PollOption[]
+  votes         PollVote[]
+}
+
+model PollOption {
+  optionId  String     @id @db.VarChar(255)
+  pollId    String     @db.VarChar(255)
+  label     String     @db.VarChar(255)
+  sortOrder Int        @default(0)
+  poll      Poll       @relation(fields: [pollId], references: [pollId], onDelete: Cascade)
+  votes     PollVote[]
+
+  @@index([pollId, sortOrder])
+}
+
+model PollVote {
+  voteId     String     @id @db.VarChar(255)
+  pollId     String     @db.VarChar(255)
+  optionId   String     @db.VarChar(255)
+  customerId String     @db.VarChar(255)
+  votedAt    String
+  poll       Poll       @relation(fields: [pollId], references: [pollId], onDelete: Cascade)
+  option     PollOption @relation(fields: [optionId], references: [optionId], onDelete: Cascade)
+  customer   user       @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@unique([pollId, optionId, customerId])
+  @@index([optionId])
+}
+
+model MessageReaction {
+  reactionId  String          @id @db.VarChar(255)
+  messageId   String          @db.VarChar(255)
+  customerId  String          @db.VarChar(255)
+  reactionKey String          @db.VarChar(64)
+  createdAt   String
+  message     MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  customer    user            @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@unique([messageId, customerId, reactionKey])
+  @@index([customerId])
+}
+
+model MessageReceipt {
+  receiptId   String          @id @db.VarChar(255)
+  messageId   String          @db.VarChar(255)
+  customerId  String          @db.VarChar(255)
+  deliveredAt String?
+  readAt      String?
+  message     MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  customer    user            @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@unique([messageId, customerId])
+  @@index([customerId])
+}
+
+model MessageRevision {
+  revisionId     String          @id @db.VarChar(255)
+  messageId      String          @db.VarChar(255)
+  content        String          @db.Text
+  revisionNumber Int
+  editedAt       String
+  message        MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+
+  @@unique([messageId, revisionNumber])
+}
+
+model PinnedMessage {
+  pinId          String          @id @db.VarChar(255)
+  messageGroupId String          @db.VarChar(255)
+  messageId      String          @db.VarChar(255)
+  pinnedBy       String          @db.VarChar(255)
+  pinnedAt       String
+  messageGroup   MessageGroup    @relation(fields: [messageGroupId], references: [messageGroupId], onDelete: Cascade)
+  message        MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  pinner         user            @relation("PinnedByUser", fields: [pinnedBy], references: [customerId], onDelete: Cascade)
+
+  @@unique([messageGroupId, messageId])
+}
+
+model StarredMessage {
+  starId     String          @id @db.VarChar(255)
+  customerId String          @db.VarChar(255)
+  messageId  String          @db.VarChar(255)
+  createdAt  String
+  customer   user            @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+  message    MessageMetadata @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+
+  @@unique([customerId, messageId])
+  @@index([messageId])
+}
+
+model ScheduledMessage {
+  scheduleId     String                 @id @db.VarChar(255)
+  messageGroupId String                 @db.VarChar(255)
+  senderId       String                 @db.VarChar(255)
+  type           MessageType
+  payloadJson    String                 @db.Text
+  scheduledFor   String
+  status         ScheduledMessageStatus @default(PENDING)
+  messageGroup   MessageGroup           @relation(fields: [messageGroupId], references: [messageGroupId], onDelete: Cascade)
+  sender         user                   @relation(fields: [senderId], references: [customerId], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([messageGroupId])
+}
+
+// =========================================================================
+// 4. STORIES & PUBLIC REELS
+// =========================================================================
+
+model Story {
+  storyId        String                  @id @db.VarChar(255)
+  customerId     String                  @db.VarChar(255)
+  mediaType      StoryMediaType
+  mediaUrl       String?                 @db.Text
+  textContent    String?                 @db.Text
+  fontStyle      String?                 @db.VarChar(64)
+  gradientPreset String?                 @db.VarChar(64)
+  durationSec    Int?
+  topicTag       String?                 @db.VarChar(64)
+  audience       VisibilityAudience      @default(CONNECTIONS)
+  isPublicReel   Boolean                 @default(false)
+  createdAt      String
+  expiresAt      String
+  customer       user                    @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+  viewers        StoryViewer[]
+  replies        StoryReply[]
+  overrides      StoryAudienceOverride[]
+
+  @@index([customerId, expiresAt])
+  @@index([isPublicReel, topicTag, expiresAt])
+}
+
+model StoryViewer {
+  viewId      String  @id @db.VarChar(255)
+  storyId     String  @db.VarChar(255)
+  viewerId    String  @db.VarChar(255)
+  reactionKey String? @db.VarChar(64)
+  isLiked     Boolean @default(false)
+  viewedAt    String
+  story       Story   @relation(fields: [storyId], references: [storyId], onDelete: Cascade)
+  viewer      user    @relation(fields: [viewerId], references: [customerId], onDelete: Cascade)
+
+  @@unique([storyId, viewerId])
+  @@index([viewerId])
+}
+
+model StoryReply {
+  replyId   String           @id @db.VarChar(255)
+  storyId   String           @db.VarChar(255)
+  senderId  String           @db.VarChar(255)
+  messageId String?          @db.VarChar(255)
+  content   String           @db.Text
+  createdAt String
+  story     Story            @relation(fields: [storyId], references: [storyId], onDelete: Cascade)
+  sender    user             @relation(fields: [senderId], references: [customerId], onDelete: Cascade)
+  message   MessageMetadata? @relation(fields: [messageId], references: [messageId], onDelete: SetNull)
+
+  @@index([storyId, createdAt])
+}
+
+model StoryAudienceOverride {
+  overrideId String            @id @db.VarChar(255)
+  storyId    String            @db.VarChar(255)
+  targetId   String            @db.VarChar(255)
+  ruleType   StoryOverrideRule
+  story      Story             @relation(fields: [storyId], references: [storyId], onDelete: Cascade)
+  target     user              @relation(fields: [targetId], references: [customerId], onDelete: Cascade)
+
+  @@unique([storyId, targetId])
+}
+
+// =========================================================================
+// 5. CALLS & CALL DIAGNOSTICS
+// =========================================================================
+
+model CallHistory {
+  callId          String            @id @db.VarChar(255)
+  callerId        String            @db.VarChar(255)
+  groupId         String?           @db.VarChar(255)
+  callType        CallType
+  callMode        CallMode
+  switchedToVideo Boolean           @default(false)
+  isE2ee          Boolean           @default(true)
+  recordingUrl    String?           @db.Text
+  createdAt       String
+  closedAt        String?
+  caller          user              @relation("CallCaller", fields: [callerId], references: [customerId], onDelete: Cascade)
+  group           Group?            @relation(fields: [groupId], references: [groupId], onDelete: SetNull)
+  participants    CallParticipant[]
+  diagnostics     CallDiagnostic?
+
+  @@index([callerId, createdAt])
+  @@index([groupId])
+}
+
+model CallParticipant {
+  callId        String               @db.VarChar(255)
+  customerId    String               @db.VarChar(255)
+  pickupTime    String?
+  hangTime      String?
+  ringDuration  Int?
+  duration      Int?
+  callState     CallParticipantState
+  handRaised    Boolean              @default(false)
+  screenSharing Boolean              @default(false)
+  call          CallHistory          @relation(fields: [callId], references: [callId], onDelete: Cascade)
+  customer      user                 @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+
+  @@id([callId, customerId])
+  @@index([customerId, callState])
+}
+
+model CallDiagnostic {
+  callId         String      @id @db.VarChar(255)
+  codec          String?     @db.VarChar(64)
+  avgBitrateKbps Int?
+  packetLossPct  Float?
+  jitterMs       Int?
+  networkType    String?     @db.VarChar(64)
+  audioPreset    String?     @db.VarChar(64)
+  call           CallHistory @relation(fields: [callId], references: [callId], onDelete: Cascade)
+}
+
+// =========================================================================
+// 6. USER PREFERENCES & CUSTOMIZATION
+// =========================================================================
+
+model UserChatPreference {
+  prefId            String       @id @db.VarChar(255)
+  customerId        String       @db.VarChar(255)
+  messageGroupId    String       @db.VarChar(255)
+  isPinned          Boolean      @default(false)
+  isLocked          Boolean      @default(false)
+  isMuted           Boolean      @default(false)
+  mutedUntil        String?
+  maskNotifications Boolean      @default(false)
+  wallpaperId       String?      @db.VarChar(128)
+  wallpaperOpacity  Float?
+  draftText         String?      @db.Text
+  updatedAt         String
+  customer          user         @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+  messageGroup      MessageGroup @relation(fields: [messageGroupId], references: [messageGroupId], onDelete: Cascade)
+
+  @@unique([customerId, messageGroupId])
+  @@index([messageGroupId])
+}
+
+model UserPreference {
+  customerId             String                @id @db.VarChar(255)
+  themeMode              ThemeMode             @default(SYSTEM)
+  paletteId              String?               @db.VarChar(128)
+  customPaletteJson      Json?
+  wallpaperId            String?               @db.VarChar(128)
+  wallpaperOpacity       Float?
+  callBackdropStyle      String?               @db.VarChar(128)
+  callVisualizerStyle    String?               @db.VarChar(128)
+  callHeroAvatarMode     Boolean               @default(false)
+  callGlassDock          Boolean               @default(true)
+  audioDspPreset         AudioDspPreset        @default(ADAPTIVE)
+  aiNoiseSuppression     NoiseSuppressionLevel @default(STANDARD)
+  aecEnabled             Boolean               @default(true)
+  agcEnabled             Boolean               @default(true)
+  voiceIsolationEnabled  Boolean               @default(false)
+  micGainDb              Float                 @default(0)
+  useLessDataCellular    Boolean               @default(false)
+  enterIsSend            Boolean               @default(false)
+  mediaVisibility        Boolean               @default(true)
+  fontSize               FontSize              @default(MEDIUM)
+  conversationTones      Boolean               @default(true)
+  highPriorityPreviews   Boolean               @default(true)
+  ringtoneId             String?               @db.VarChar(128)
+  wifiAutoDownloadJson   Json?
+  mobileAutoDownloadJson Json?
+  appLanguage            String                @default("en") @db.VarChar(16)
+  customer               user                  @relation(fields: [customerId], references: [customerId], onDelete: Cascade)
+}
