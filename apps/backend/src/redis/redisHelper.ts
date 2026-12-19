@@ -28,7 +28,7 @@ export default class RedisHelper {
   };
 
   static async updateOtpTimeStamp(key: string): Promise<void> {
-    this.deleteEntry(key);
-    this.addEntry(key, Date.now().toString(), REDIS_OTP_SESSION_TIME_MS);
+    await  this.deleteEntry(key);
+    await this.addEntry(key, Date.now().toString(), REDIS_OTP_SESSION_TIME_MS);
   }
 }

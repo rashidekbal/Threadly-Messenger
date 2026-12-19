@@ -8,9 +8,8 @@ export default class JwtLib {
   static signJwt = (
     payload: string | object | Buffer,
     secret: Secret,
-    ttl: SignOptions["expiresIn"],
-  ): string => jwt.sign(payload, secret, { expiresIn: ttl });
-
+    ttl: SignOptions["expiresIn"]|null,
+  ): string => jwt.sign(payload, secret, ttl?{ expiresIn: ttl }:{});
   static jwtVerify = (
     token: string,
     secret: Secret,

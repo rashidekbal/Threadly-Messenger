@@ -52,6 +52,7 @@ model auth {
   authProvider AuthProvider @default(DIRECT)
   registrationState RegistrationState @default(PENDING)
   registrationCompletionDate String?
+  sessionId String? @db.VarChar(255)
   customer user? @relation(fields:[customerId,userid,email],references: [customerId,userid,email])
 }
 
